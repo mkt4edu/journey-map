@@ -65,7 +65,7 @@ single file, paste your JSON into the `journey-data` block inside `index.html`.
 ```
 
 Full format, including periods, money, KPIs and simulation: [docs/data-format.md](docs/data-format.md).
-Examples: [B2B SaaS](examples/saas-b2b.json) · [higher-ed enrollment, in Portuguese](examples/higher-ed.pt-BR.json).
+Examples: [B2B SaaS](examples/saas-b2b.json) · [higher-ed enrollment](examples/higher-ed.json) ([open it](https://mkt4edu.github.io/journey-map/?data=examples/higher-ed.json)).
 
 ### 2. Generate it from HubSpot
 

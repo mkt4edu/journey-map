@@ -5,9 +5,9 @@ CRM, em três camadas: **de onde as pessoas vieram**, **como andaram no pipeline
 **qual toque veio logo antes de cada avanço**. O volume vira fluxo, e quem não avança
 cai da linha e some.
 
-[**Abrir a demonstração →**](https://mkt4edu.github.io/journey-map/?data=examples/higher-ed.pt-BR.json) · [Read in English](README.md)
+[**Abrir a demonstração →**](https://mkt4edu.github.io/journey-map/) · [Read in English](README.md)
 
-![Journey Map em português](docs/screenshot-pt.png)
+![Journey Map](docs/demo.gif)
 
 Gratuito e aberto, feito pela [4RevOps](https://4revops.com). Um arquivo HTML, sem
 build, sem dependências e sem rastreamento. Seus dados não saem do navegador.
@@ -16,9 +16,9 @@ build, sem dependências e sem rastreamento. Seus dados não saem do navegador.
 
 | camada | pergunta que responde | no exemplo |
 |---|---|---|
-| **Fontes** | de onde vieram? | anúncios, busca orgânica, indicação |
-| **Jornada** | até onde chegaram e onde pararam? | inscrito → prova agendada → aprovado → matriculado |
-| **Toques** | o que veio logo antes de cada avanço? | WhatsApp, ligação, agente de IA, sem toque |
+| **Fontes** | de onde vieram? | paid ads, organic search, referral |
+| **Jornada** | até onde chegaram e onde pararam? | lead → qualificado → oportunidade → ganho ou perdido |
+| **Toques** | o que veio logo antes de cada avanço? | email sequence, SDR call, AI agent chat, no recorded touch |
 
 ## Por que
 
@@ -50,7 +50,7 @@ Para compartilhar um arquivo só, cole o seu JSON no bloco `journey-data` dentro
 `index.html`. Use `"lang": "pt"` para a interface em português.
 
 O formato completo está em [docs/data-format.md](docs/data-format.md) (em inglês).
-Exemplo em português: [captação de graduação](examples/higher-ed.pt-BR.json).
+Exemplos (em inglês): [SaaS B2B](examples/saas-b2b.json) · [captação de graduação](examples/higher-ed.json). Para a interface em português, use `"lang": "pt"` no JSON.
 
 ### 2. Gerar direto da HubSpot
 

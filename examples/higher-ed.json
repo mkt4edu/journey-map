@@ -1,0 +1,57 @@
+{
+  "lang": "en",
+  "currency": "USD",
+  "title": "Undergraduate enrollment",
+  "subtitle": "example · fictitious data",
+  "source": "**Fictitious data** for demonstration. A real map says where every number came from: CRM portal, object, property and the date it was read.",
+  "notice": "**The application form runs outside the CRM.** The 1,900 applications that came through it are not linked to any campaign. The amber line shows the link that should exist and that the data does not prove.",
+  "nodes": [
+    {"id":"ads",   "name":"Paid ads",          "kind":"source",            "icon":"ads",     "x":0,    "y":0,   "v":5200},
+    {"id":"org",   "name":"Organic search",    "kind":"source",            "icon":"search",  "x":0,    "y":130, "v":3100},
+    {"id":"ind",   "name":"Referral",          "kind":"source",            "icon":"ref",     "x":0,    "y":260, "v":700},
+    {"id":"vest",  "name":"External form",     "kind":"outside the CRM",   "icon":"form",    "x":0,    "y":420, "v":1900},
+    {"id":"insc",  "name":"Applicant",         "kind":"step",              "icon":"user",    "x":320,  "y":130, "type":"hub"},
+    {"id":"wpp",   "name":"WhatsApp",          "kind":"last touch before", "icon":"chat",    "x":640,  "y":-60, "type":"touch"},
+    {"id":"lig",   "name":"Call",              "kind":"last touch before", "icon":"phone",   "x":640,  "y":50,  "type":"touch"},
+    {"id":"ia",    "name":"AI agent",          "kind":"last touch before", "icon":"ai",      "x":640,  "y":160, "type":"touch"},
+    {"id":"sem",   "name":"No recorded touch", "kind":"last touch before", "icon":"quest",   "x":640,  "y":270, "type":"touch"},
+    {"id":"prova", "name":"Exam scheduled",    "kind":"step",              "icon":"calendar","x":960,  "y":105},
+    {"id":"aprov", "name":"Admitted",          "kind":"step",              "icon":"check",   "x":1260, "y":105},
+    {"id":"mat",   "name":"Enrolled",          "kind":"end",               "icon":"cap",     "x":1560, "y":105, "type":"won", "value":5292000}
+  ],
+  "edges": [
+    {"from":"ads",  "to":"insc",  "v":1350},
+    {"from":"org",  "to":"insc",  "v":980},
+    {"from":"ind",  "to":"insc",  "v":310},
+    {"from":"vest", "to":"insc",  "unproven":true, "alert":true, "label":"applications with no campaign linked", "sideOut":"r", "sideIn":"b"},
+    {"from":"insc", "to":"wpp",   "v":520},
+    {"from":"insc", "to":"lig",   "v":240},
+    {"from":"insc", "to":"ia",    "v":410},
+    {"from":"insc", "to":"sem",   "v":160},
+    {"from":"wpp",  "to":"prova", "v":520},
+    {"from":"lig",  "to":"prova", "v":240},
+    {"from":"ia",   "to":"prova", "v":410},
+    {"from":"sem",  "to":"prova", "v":160},
+    {"from":"prova","to":"aprov", "v":1010},
+    {"from":"aprov","to":"mat",   "v":735, "won":true}
+  ],
+  "leakWhy": {"ads":"did not apply", "org":"did not apply", "ind":"did not apply", "insc":"did not schedule", "prova":"missed or failed", "aprov":"did not pay the enrollment fee"},
+  "bands": [
+    {"x":-20, "y":-90, "w":540, "h":620, "t":"where they came from"},
+    {"x":600, "y":-90, "w":254, "h":620, "t":"what pushed them"},
+    {"x":920, "y":-90, "w":834, "h":620, "t":"what happened next"}
+  ],
+  "legend": [["#FC019B","moving on"],["#AFAFAF","stopped here"],["#10B981","enrolled"],["#F59E0B","link the data does not prove"]],
+  "kpis": [
+    {"label":"Visitors",             "value":"sum:ads+org+ind"},
+    {"label":"Enrolled",             "value":"in:mat", "tone":"pos"},
+    {"label":"Applicant → enrolled", "value":"rate:mat/insc", "tone":"accent"},
+    {"label":"First-year revenue",   "value":"money:mat", "tone":"pos"},
+    {"label":"Live count",           "value":"live", "tone":"pos"}
+  ],
+  "sim": {
+    "entryNodes": ["ads","org","ind"], "leadNode": "insc", "endNode": "mat",
+    "ticket": 7200, "investment": 310000, "endLabel": "enrollments",
+    "freeze": []
+  }
+}
