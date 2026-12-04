@@ -9,8 +9,19 @@ cai da linha e some.
 
 ![Journey Map](docs/demo.gif)
 
-Gratuito e aberto, feito pela [Mkt4edu](https://mkt4edu.com) e pela [4RevOps](https://4revops.com), Top 3 parceiro HubSpot no mundo. Um arquivo HTML, sem
+Gratuito e aberto, feito pela [Mkt4edu](https://mkt4edu.com) e pela [4RevOps](https://4revops.com). Licença MIT. Um arquivo HTML, sem
 build, sem dependências e sem rastreamento. Seus dados não saem do navegador.
+
+## Teste em 30 segundos
+
+```bash
+git clone https://github.com/mkt4edu/journey-map && cd journey-map
+python3 -m http.server 8000      # qualquer servidor estático serve
+# abra http://localhost:8000/?data=examples/higher-ed.json
+```
+
+Ou só dê dois cliques no `index.html`: ele abre com a demonstração embutida, e você
+pode soltar qualquer `.json` de jornada na página.
 
 ## Três camadas, um mapa
 
@@ -90,6 +101,25 @@ claude plugin install journey-map@4revops
 
 Depois peça: *"mapeia o nosso pipeline de vendas desde 2024 e mostra o que empurrou os negócios."*
 
+## Como funciona
+
+- **Um arquivo de uns 63 KB.** O `index.html` traz o motor, os estilos e os dados da
+  demonstração. Sem framework e sem build. As únicas chamadas externas são a fonte Poppins
+  e um JSON que você indicar com `?data=`.
+- **Três camadas de desenho.** As caixas são HTML comum, então o texto fica nítido e
+  selecionável. As linhas são caminhos SVG. As partículas rodam num canvas 2D,
+  posicionadas ao longo de cada caminho com `getPointAtLength` e animadas com
+  `requestAnimationFrame`.
+- **Escala honesta.** A espessura da linha e a quantidade de partículas seguem
+  `volume^0.62`, para que uma etapa com 24 negócios continue visível ao lado de uma
+  com 10.000. O rótulo mostra sempre o número real.
+- **Os dados são um JSON simples**: nós, ligações, motivos de queda e uma frase
+  obrigatória dizendo de onde vieram os números. Formato em
+  [docs/data-format.md](docs/data-format.md).
+- **O conector da HubSpot** tem umas 480 linhas de Python 3.8+, só com a biblioteca
+  padrão. Ele contorna o limite de 10.000 resultados da API de busca dividindo as
+  consultas e se recusa a gravar um mapa cujas camadas não fecham.
+
 ## Limites, sem rodeio
 
 - O mapa é uma foto do momento em que o dado foi lido. Ele não se atualiza sozinho.
@@ -99,30 +129,31 @@ Depois peça: *"mapeia o nosso pipeline de vendas desde 2024 e mostra o que empu
   isso num lugar diferente.
 - Foi feito para desktop. No celular, mostra o mapa, mas não o painel lateral.
 
+## Como contribuir
+
+Issues e pull requests são bem-vindos, em português ou inglês. Bons lugares para
+começar:
+
+- **Conectores para outros CRMs**: Pipedrive, Salesforce, RD Station. Basta um script
+  que gere o formato JSON, e a página desenha.
+- **Um layout para celular** do painel lateral.
+- **Testes do conector** com respostas da API gravadas.
+- **O seu mapa como exemplo**, anonimizado, em `examples/`.
+
+Achou um número que não fecha? Abra uma issue com o JSON (sem dado pessoal) que a
+gente olha.
+
 ## Sobre a Mkt4edu e a 4RevOps
 
-O Journey Map é feito pela **[Mkt4edu](https://mkt4edu.com)** e pela
-**[4RevOps](https://4revops.com)**: o mesmo time e o mesmo método em duas marcas. A
-Mkt4edu atende escolas e instituições de ensino; a 4RevOps leva o mesmo trabalho para
-os outros mercados.
-
-- **Top 3 parceiro HubSpot no mundo.** Parceiro número 1 da HubSpot em educação no
-  mundo e o melhor da América Latina em todos os segmentos nos últimos dois anos.
-- **HubSpot implantada em mais de 250 empresas em 5 países**, em educação, saúde,
-  finanças, indústria e serviços. Mais de 250 instituições de ensino trabalham com a
-  gente.
-- **O que fazemos:** implantação e reimplantação do HubSpot CRM, Revenue Operations,
-  agentes de IA (voz e SDR) ligados ao CRM, CRO, sistema de inscrição, e-mail
-  marketing, mídia paga, criação, SEO e SEO para LLM.
+O Journey Map é feito pelo time da **[Mkt4edu](https://mkt4edu.com)** (educação) e
+da **[4RevOps](https://4revops.com)** (outros mercados), parceiro HubSpot que já
+implantou o CRM em mais de 250 empresas em 5 países. Fazemos implantação de CRM,
+revenue operations e agentes de IA ligados ao CRM.
 
 Fizemos este mapa para os diagnósticos dos nossos clientes: uma reunião com o pipeline
 andando na tela vale mais do que um relatório de 40 páginas. Abrimos porque o método
 (medir antes de coletar, atribuir cada avanço ao toque que veio antes e escrever o que
 o dado não comprova) vale mais do que o código.
-
-Quer este mapa no seu portal, com os toques que o seu time usa de verdade?
-Fale com a gente em [mkt4edu.com](https://mkt4edu.com) (educação) ou
-[4revops.com](https://4revops.com) (outros mercados).
 
 ## Licença
 

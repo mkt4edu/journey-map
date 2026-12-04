@@ -9,8 +9,19 @@ does not move on falls off the line and fades.
 
 ![Journey Map demo](docs/demo.gif)
 
-Free and open source, made by [Mkt4edu](https://mkt4edu.com) and [4RevOps](https://4revops.com), a Top 3 HubSpot partner worldwide. One HTML file, no build,
+Free and open source, made by [Mkt4edu](https://mkt4edu.com) and [4RevOps](https://4revops.com). MIT licensed. One HTML file, no build,
 no dependencies, no tracking. Your data never leaves your browser.
+
+## Try it in 30 seconds
+
+```bash
+git clone https://github.com/mkt4edu/journey-map && cd journey-map
+python3 -m http.server 8000      # any static server works
+# open http://localhost:8000/?data=examples/higher-ed.json
+```
+
+Or just double-click `index.html`: it opens with the built-in demo, and you can drop
+any journey `.json` on the page.
 
 ## Three layers, one map
 
@@ -120,6 +131,24 @@ HubSpot traps it avoids in [hubspot-queries.md](skills/journey-map/references/hu
 - English and Portuguese interface, any currency
 - Works offline as a single file; no data is sent anywhere
 
+## How it works
+
+- **One file, about 63 KB.** `index.html` holds the engine, the styles and the demo
+  data. No framework and no build step. The only outside requests are the Poppins
+  font and a JSON file you point it at with `?data=`.
+- **Three render layers.** Boxes are plain HTML, so text stays sharp and selectable.
+  Lines are SVG paths. Particles run on a 2D canvas, sampled along each path with
+  `getPointAtLength` and driven by `requestAnimationFrame`.
+- **Honest scaling.** Line width and particle rate follow `volume^0.62`, so a step
+  with 24 deals stays visible next to one with 10,000. The label always shows the
+  real number.
+- **The data is a plain JSON file**: nodes, edges, drop-off reasons and one required
+  sentence saying where the numbers came from. Format in
+  [docs/data-format.md](docs/data-format.md).
+- **The HubSpot connector** is about 480 lines of Python 3.8+ using only the standard
+  library. It works around the 10,000-result cap of the search API by splitting
+  queries, and it refuses to write a map whose layers do not add up.
+
 ## Honest limits
 
 - The map is a snapshot of the moment the data was read. It does not refresh by itself.
@@ -129,29 +158,30 @@ HubSpot traps it avoids in [hubspot-queries.md](skills/journey-map/references/hu
   them somewhere different.
 - It is built for the desktop. On a phone it shows the map but not the side panel.
 
+## Contributing
+
+Issues and pull requests are welcome, in English or Portuguese. Good places to start:
+
+- **Connectors for other CRMs**: Pipedrive, Salesforce, RD Station. Write a script
+  that outputs the JSON format and the page draws it.
+- **A mobile layout** for the side panel.
+- **Tests for the connector** against recorded API responses.
+- **Your own map as an example**, anonymised, in `examples/`.
+
+Found a number that does not add up? Open an issue with the JSON (no personal data)
+and we will look.
+
 ## About Mkt4edu and 4RevOps
 
-Journey Map is made by **[Mkt4edu](https://mkt4edu.com)** and **[4RevOps](https://4revops.com)**:
-one team, one method, two brands. Mkt4edu works with schools and universities;
-4RevOps brings the same work to every other market.
-
-- **Top 3 HubSpot partner worldwide.** Number 1 HubSpot partner in education in the
-  world, and best in Latin America across all segments for the last two years.
-- **HubSpot implemented in more than 250 companies in 5 countries**, in education,
-  healthcare, finance, industry and services. More than 250 educational institutions
-  work with us.
-- **What we do:** HubSpot CRM implementation and re-implementation, Revenue
-  Operations, AI agents (voice and SDR) connected to the CRM, CRO, enrollment
-  systems, email marketing, paid media, creative, SEO and SEO for LLMs.
+Journey Map is made by the team behind **[Mkt4edu](https://mkt4edu.com)** (education)
+and **[4RevOps](https://4revops.com)** (every other market), a HubSpot partner that has
+implemented the CRM in more than 250 companies in 5 countries. We build CRM
+implementations, revenue operations and AI agents connected to the CRM.
 
 We built this map for our own client diagnostics: one meeting with a moving pipeline
 on the screen does more than a 40-page report. We opened it because the method
 (measure before you collect, attribute each step to the touch before it, and write
 down what the data cannot prove) matters more than the code.
-
-Want this map on your own portal, with the touches your team really uses?
-Talk to us at [mkt4edu.com](https://mkt4edu.com) (education) or
-[4revops.com](https://4revops.com) (every other market).
 
 ## License
 
