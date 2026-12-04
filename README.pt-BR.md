@@ -1,0 +1,110 @@
+# Journey Map
+
+**Veja o seu pipeline andar.** Um mapa de jornada animado feito com dados reais do
+CRM, em três camadas: **de onde as pessoas vieram**, **como andaram no pipeline** e
+**qual toque veio logo antes de cada avanço**. O volume vira fluxo, e quem não avança
+cai da linha e some.
+
+[**Abrir a demonstração →**](https://mkt4edu.github.io/journey-map/?data=examples/higher-ed.pt-BR.json) · [Read in English](README.md)
+
+![Journey Map em português](docs/screenshot-pt.png)
+
+Gratuito e aberto, feito pela [4RevOps](https://4revops.com). Um arquivo HTML, sem
+build, sem dependências e sem rastreamento. Seus dados não saem do navegador.
+
+## Três camadas, um mapa
+
+| camada | pergunta que responde | no exemplo |
+|---|---|---|
+| **Fontes** | de onde vieram? | anúncios, busca orgânica, indicação |
+| **Jornada** | até onde chegaram e onde pararam? | inscrito → prova agendada → aprovado → matriculado |
+| **Toques** | o que veio logo antes de cada avanço? | WhatsApp, ligação, agente de IA, sem toque |
+
+## Por que
+
+Uma tabela de pipeline diz que 1,9% dos leads viraram clientes. Ela não diz **onde
+as pessoas pararam** nem **o que empurrou quem avançou**. O mapa mostra as duas coisas:
+
+- **A perda é o produto.** Cada etapa tem um traço pontilhado embaixo, por onde caem
+  partículas cinza, com o motivo escrito ("nunca qualificou", "ainda aberto").
+- **O que veio logo antes de cada avanço.** A passagem de uma etapa para outra é
+  dividida pelo último toque no intervalo (e-mail, ligação, WhatsApp, agente de IA), e
+  "sem toque registrado" aparece como um caminho próprio, nunca como um buraco
+  escondido.
+- **Ligação que o dado não comprova tem desenho próprio.** Um formulário que não está
+  associado à campanha vira uma linha âmbar tracejada com o motivo escrito, em vez de
+  uma ligação falsa ou de uma ligação que some.
+- **Ele diz de onde veio cada número.** A nota de fonte faz parte do formato. Um mapa
+  que admite o próprio limite é um diagnóstico; um que não admite é um infográfico.
+
+O fluxo é comprimido (`volume^0,62`) para que o fim do pipeline continue visível ao
+lado do começo. O volume real está sempre na espessura da linha e no rótulo.
+
+## Três jeitos de usar
+
+### 1. Desenhar a partir de um JSON
+
+Abra a [demonstração](https://mkt4edu.github.io/journey-map/) e solte um arquivo
+`.json` na página, ou aponte para uma URL: `index.html?data=https://.../minha-jornada.json`.
+Para compartilhar um arquivo só, cole o seu JSON no bloco `journey-data` dentro do
+`index.html`. Use `"lang": "pt"` para a interface em português.
+
+O formato completo está em [docs/data-format.md](docs/data-format.md) (em inglês).
+Exemplo em português: [captação de graduação](examples/higher-ed.pt-BR.json).
+
+### 2. Gerar direto da HubSpot
+
+Um script Python, só com a biblioteca padrão, lê um pipeline de negócios e escreve as
+três camadas, separadas por ano de criação:
+
+- **fontes**, pela fonte original de cada negócio (`hs_analytics_source`);
+- **jornada**: etapas em ordem, "chegou pelo menos até esta etapa", saídas de ganho e
+  perda, e o que ainda está aberto como perda;
+- **toques**: para um avanço (o primeiro, ou o que você indicar em `--touch-at`), a
+  última ligação, e-mail, reunião, nota ou mensagem associada ao negócio, entre a
+  entrada na etapa anterior e a entrada na seguinte. Quem não teve nada nesse
+  intervalo vira **"Sem toque registrado"**, e o mapa diz a cobertura, por exemplo
+  *"9% dos avanços tiveram um toque registrado logo antes"*.
+
+```bash
+export HUBSPOT_TOKEN=pat-...     # app privado com crm.objects.deals.read e crm.schemas.deals.read
+python3 connectors/hubspot/hubspot_pipeline.py                      # lista os pipelines
+python3 connectors/hubspot/hubspot_pipeline.py --pipeline default --since 2024 --lang pt --currency BRL --html meu-pipeline.html
+```
+
+Usa `hs_v2_date_entered_*` quando o portal tem e recorre ao histórico bruto da etapa
+quando não tem. Etapas que o time deixa abertas mas que significam perda entram com
+`--lost "Sem interesse,Desistência"`. Cada camada é conferida contra a etapa antes de
+gravar o arquivo; se não fechar, o script para em vez de desenhar um mapa errado.
+
+### 3. Pedir ao Claude Code
+
+O repositório também é um plugin do Claude Code, com uma skill que faz o trabalho
+inteiro: faz três perguntas, reconhece o portal, **mede se o dado responde à pergunta
+antes de coletar**, atribui cada avanço ao último toque antes dele e escreve o mapa.
+
+```bash
+claude plugin marketplace add mkt4edu/journey-map
+claude plugin install journey-map@4revops
+```
+
+Depois peça: *"mapeia o nosso pipeline de vendas desde 2024 e mostra o que empurrou os negócios."*
+
+## Limites, sem rodeio
+
+- O mapa é uma foto do momento em que o dado foi lido. Ele não se atualiza sozinho.
+- O script da HubSpot cobre pipelines de negócios e lê os toques associados ao
+  negócio. Toque que só existe no contato, WhatsApp guardado fora da HubSpot ou agente
+  de IA registrado como nota pedem a skill do Claude Code, porque cada portal guarda
+  isso num lugar diferente.
+- Foi feito para desktop. No celular, mostra o mapa, mas não o painel lateral.
+
+## Sobre a 4RevOps
+
+A [4RevOps](https://4revops.com) implanta HubSpot, RevOps e agentes de IA para
+empresas que vendem por pipeline. Fizemos este mapa para os diagnósticos dos nossos
+clientes e abrimos porque o método vale mais do que o código.
+
+## Licença
+
+[MIT](LICENSE)

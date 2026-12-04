@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey Map · 4RevOps</title>
+<meta name="description" content="Animated customer journey map built from real CRM data. Volume becomes flow, drop-off becomes particles that fall and fade. Free and open source, by 4RevOps.">
+<meta property="og:title" content="Journey Map · 4RevOps">
+<meta property="og:description" content="See your pipeline move. Animated journey map from real CRM data, free and open source.">
+<meta property="og:image" content="docs/screenshot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#FC019B; --accent-900:#C20077; --accent-400:#DA66AD; --accent-050:#FEF2FA;
+  --ink:#231F20; --bg:#EEEEEE; --white:#FFFFFF;
+  --n600:#7A7A7A; --n500:#646464; --n400:#AFAFAF;
+  --n300:#C2C2C2; --n200:#E8E8E8; --n100:#F3F3F3; --n050:#FBFBFB;
+  --pos:#10B981; --pos-soft:#E8F7F0;
+  --neg:#EF4444; --neg-soft:#FDECEC;
+  --warn:#F59E0B; --warn-soft:#FEF4E0;
+  --font:'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13px;
+  overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.topbar{position:fixed;top:0;left:0;right:0;height:66px;z-index:40;display:flex;align-items:center;
+  gap:14px;padding:0 18px;background:var(--white);border-bottom:1px solid var(--n200)}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.brand b{font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.brand i{display:block;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.brand span{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--n400);
+  max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis{display:flex;flex:1;min-width:0;overflow:hidden}
+.kpi{padding:0 11px;border-left:1px solid var(--n200);flex:none}
+.kpi:first-child{border-left:none}
+.kpi u{display:block;text-decoration:none;font-size:8.5px;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--n400);margin-bottom:2px;white-space:nowrap}
+.kpi b{font-weight:600;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.kpi b.accent{color:var(--accent)} .kpi b.pos{color:var(--pos)} .kpi b.neg{color:var(--neg)}
+.controls{display:flex;align-items:center;gap:7px;flex:none}
+.btn{height:34px;padding:0 12px;border:1px solid var(--n200);border-radius:8px;
+  background:var(--white);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;
+  gap:6px;transition:.16s;white-space:nowrap}
+.btn:hover{border-color:var(--n300)}
+.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-050)}
+.btn.dark{border-color:var(--ink);background:var(--ink);color:#fff}
+select.btn{cursor:pointer;padding-right:6px}
+.slider{-webkit-appearance:none;appearance:none;width:76px;height:3px;background:var(--n200);border-radius:3px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--accent);cursor:pointer}
+.period{display:flex;align-items:center;gap:6px;padding:0 12px;border-left:1px solid var(--n200);flex:none}
+.period u{text-decoration:none;font-size:8.5px;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--n400)}
+
+#stage{position:fixed;inset:66px 0 0 0;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(circle at 1px 1px, #DCDCDC 1px, transparent 0);background-size:26px 26px}
+#stage.panning{cursor:grabbing}
+.layer{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0}
+#edges{position:absolute;top:0;left:0;width:6000px;height:4000px;overflow:visible;pointer-events:none}
+#edges path.hit{pointer-events:stroke;cursor:pointer}
+#fx{position:absolute;inset:0;pointer-events:none}
+
+.band{position:absolute;border-radius:16px;border:1px dashed var(--n300);
+  background:rgba(255,255,255,.45);pointer-events:none}
+.band em{position:absolute;top:-9px;left:18px;background:var(--bg);padding:0 8px;font-style:normal;
+  font-size:9px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--n400)}
+
+.node{position:absolute;width:174px;height:76px;border-radius:12px;background:var(--white);
+  border:1px solid var(--n200);cursor:grab;user-select:none;padding:9px 11px;touch-action:none;
+  transition:border-color .18s, box-shadow .25s, transform .12s, opacity .2s;
+  box-shadow:0 1px 2px rgba(35,31,32,.04)}
+.node:hover{border-color:var(--n300);box-shadow:0 4px 14px rgba(35,31,32,.07)}
+.node.drag{cursor:grabbing;transform:scale(1.02);z-index:5}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-050)}
+.node.hit{border-color:var(--accent-400)}
+.node.empty{opacity:.4}
+.node .head{display:flex;align-items:center;gap:7px}
+.node .ico{width:21px;height:21px;flex:none;display:grid;place-items:center;border-radius:6px;
+  background:var(--accent-050);color:var(--accent)}
+.node .ico svg{width:12px;height:12px;stroke-width:1.7;fill:none;stroke:currentColor;
+  stroke-linecap:round;stroke-linejoin:round}
+.node .nm{font-weight:600;font-size:12px;letter-spacing:-.01em;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .kind{font-size:8px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--n400);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .val{position:absolute;right:11px;bottom:6px;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.node .sub{position:absolute;left:11px;bottom:10px;font-size:9px;color:var(--n500);font-weight:500}
+.node .bar{position:absolute;left:11px;bottom:26px;width:52px;height:3px;border-radius:2px;
+  background:var(--n100);overflow:hidden}
+.node .bar i{display:block;height:100%;background:var(--accent)}
+.node .ghost{position:absolute;right:11px;bottom:28px;font-size:9px;font-weight:500;color:var(--n400)}
+.node[data-type="won"]{border-color:#B7E6D2;background:var(--pos-soft)}
+.node[data-type="won"] .ico{background:#D3F0E4;color:var(--pos)}
+.node[data-type="won"] .val{color:var(--pos)}
+.node[data-type="won"] .bar i{background:var(--pos)}
+.node[data-type="lost"]{border-color:#F6C9C9;background:var(--neg-soft)}
+.node[data-type="lost"] .ico{background:#FADADA;color:var(--neg)}
+.node[data-type="lost"] .val{color:var(--neg)}
+.node[data-type="hub"] .ico{background:var(--ink);color:#fff}
+.node[data-type="open"]{background:var(--n050);border-style:dashed}
+.node[data-type="open"] .ico{background:var(--n100);color:var(--n500)}
+.node[data-type="open"] .val{color:var(--n500)}
+.node[data-type="touch"] .ico{background:#FFF4D6;color:#B9770E}
+
+.elabel{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 7px;
+  border-radius:20px;background:var(--white);border:1px solid var(--n200);
+  font-size:9.5px;font-weight:500;color:var(--n500);pointer-events:none;transition:opacity .2s}
+.elabel b{color:var(--ink);font-weight:600}
+.elabel.leak{color:var(--n400);background:var(--n050)}
+.elabel.lost{border-color:#F6C9C9;color:var(--neg);background:var(--neg-soft)}
+.elabel.unproven{border-color:#F3D9A6;color:#B9770E;background:var(--warn-soft);
+  max-width:250px;white-space:normal;text-align:center;line-height:1.35}
+.hide-labels .elabel{opacity:0}
+
+.panel{position:fixed;top:82px;right:16px;width:318px;z-index:30;background:var(--white);
+  border:1px solid var(--n200);border-radius:14px;box-shadow:0 8px 30px rgba(35,31,32,.09);
+  overflow:hidden;max-height:calc(100vh - 104px);display:flex;flex-direction:column}
+.panel .ph{padding:14px 16px 12px;border-bottom:1px solid var(--n200);flex:none}
+.panel .ph small{font-size:8.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.panel .ph h2{margin:4px 0 0;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.scroll{overflow-y:auto;flex:1}
+.rows{padding:5px 16px 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;
+  border-bottom:1px solid var(--n100)}
+.row:last-child{border:none}
+.row span{color:var(--n500);font-size:10.5px}
+.row b{font-weight:600;font-size:13.5px;white-space:nowrap}
+.row b.pos{color:var(--pos)} .row b.neg{color:var(--neg)} .row b.accent{color:var(--accent)}
+.leaks{padding:0 16px 14px}
+.leaks h3{font-size:8.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--n400);margin:12px 0 8px}
+.lk{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
+.lk:hover .lk-n{color:var(--ink)}
+.lk-n{flex:1;font-size:10.5px;color:var(--n500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-b{width:62px;height:4px;border-radius:3px;background:var(--n100);overflow:hidden;flex:none}
+.lk-b i{display:block;height:100%;background:var(--n400)}
+.lk-v{width:50px;text-align:right;font-size:10.5px;font-weight:600;color:var(--n600)}
+.notice{margin:0 16px 12px;padding:9px 11px;border-radius:9px;background:var(--warn-soft);
+  border:1px solid #F3D9A6;font-size:10px;line-height:1.5;color:#8A5B08}
+.notice b{font-weight:600}
+.simbox{margin:0 16px 12px;padding:11px 12px;border-radius:10px;background:var(--accent-050);border:1px solid #FFCCF1}
+.simbox h4{margin:0 0 8px;font-size:8.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent-900)}
+.simrow{display:flex;align-items:center;gap:8px;padding:4px 0}
+.simrow label{flex:1;font-size:10.5px;color:var(--n500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simrow input[type=range]{-webkit-appearance:none;appearance:none;width:96px;height:3px;border-radius:3px;background:var(--n200);flex:none}
+.simrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;
+  border-radius:50%;background:var(--accent);cursor:pointer}
+.simrow input[type=number]{width:96px;flex:none;border:1px solid var(--n200);border-radius:6px;
+  padding:4px 7px;font-size:11px;font-weight:600;text-align:right;background:var(--white)}
+.simrow b{width:52px;text-align:right;font-size:11px;font-weight:600;color:var(--accent-900);flex:none}
+.deltas{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.delta{padding:7px 9px;border-radius:8px;background:var(--white);border:1px solid var(--n200)}
+.delta u{display:block;text-decoration:none;font-size:8px;font-weight:500;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--n400);margin-bottom:2px}
+.delta b{font-size:13px;font-weight:600}
+.delta i{font-style:normal;font-size:9.5px;font-weight:600;display:block;margin-top:1px}
+.delta i.up{color:var(--pos)} .delta i.down{color:var(--neg)} .delta i.flat{color:var(--n400)}
+.simfoot{display:flex;gap:6px;margin-top:10px}
+.simfoot button{flex:1;height:30px;border-radius:7px;border:1px solid var(--n200);
+  background:var(--white);font-size:10.5px;font-weight:500}
+.simfoot button:hover{border-color:var(--n300)}
+.simfoot button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.simnote{font-size:9px;color:var(--n500);margin-top:9px;line-height:1.45}
+body.sim .node[data-sim="moved"]{border-color:var(--accent-400);background:var(--accent-050)}
+body.sim .node[data-sim="frozen"]{opacity:.5}
+.legend{padding:10px 16px;border-top:1px solid var(--n200);display:grid;gap:5px;flex:none}
+.lg{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--n500)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.src{padding:0 16px 13px;font-size:9px;line-height:1.55;color:var(--n400);flex:none}
+.src code{font-size:8.5px;background:var(--n100);padding:0 3px;border-radius:3px}
+.tip{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:var(--ink);color:#fff;border-radius:9px;padding:8px 11px;font-size:11px;
+  box-shadow:0 10px 30px rgba(35,31,32,.2);max-width:250px}
+.tip b{font-size:12px;display:block;margin-bottom:2px;font-weight:600}
+.tip i{font-style:normal;color:#C9C4C5}
+.hint{position:fixed;left:16px;bottom:14px;z-index:30;font-size:10px;color:var(--n400)}
+.hint kbd{border:1px solid var(--n300);border-radius:4px;padding:1px 5px;color:var(--n500);
+  font-family:var(--font);font-size:9.5px}
+.credit{position:fixed;right:16px;bottom:12px;z-index:30;font-size:10px;color:var(--n400)}
+.credit a{color:var(--n500);font-weight:600}
+.credit a:hover{color:var(--accent)}
+.drop{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(252,1,155,.08);
+  border:3px dashed var(--accent);font-size:18px;font-weight:600;color:var(--accent-900)}
+body.dragover .drop{display:grid}
+.err{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:95;display:none;max-width:560px;
+  padding:10px 14px;border-radius:10px;background:var(--neg-soft);border:1px solid #F6C9C9;color:#9B1C1C;font-size:12px}
+@media (max-width:1180px){.panel{display:none}.kpi:nth-child(n+4){display:none}.credit{bottom:34px}}
+@media (max-width:760px){
+  .topbar{gap:8px;padding:0 10px;justify-content:space-between}.kpis,#speed,#toggleLabels,#loadBtn,#simBtn,.period,.brand span{display:none}
+  .btn{padding:0 9px}.hint{display:none}.credit{bottom:12px;right:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><b id="brandName">Journey Map</b><i></i><span id="subtitle"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="period" id="period" style="display:none">
+    <u id="periodLabel"></u><select class="btn on" id="from"></select>
+    <u id="periodTo"></u><select class="btn on" id="to"></select>
+  </div>
+  <div class="controls">
+    <a class="btn dark" id="extLink" target="_blank" rel="noopener" style="display:none"></a>
+    <button class="btn" id="simBtn" style="display:none"></button>
+    <button class="btn on" id="play"></button>
+    <input class="slider" id="speed" type="range" min="0.25" max="3" step="0.05" value="1">
+    <button class="btn on" id="toggleLabels"></button>
+    <button class="btn" id="fit"></button>
+    <button class="btn" id="loadBtn"></button>
+    <input type="file" id="fileIn" accept="application/json,.json" hidden>
+  </div>
+</div>
+
+<div id="stage">
+  <div class="layer" id="worldEdges"><svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <canvas id="fx"></canvas>
+  <div class="layer" id="worldNodes"></div>
+</div>
+
+<aside class="panel">
+  <div class="ph"><small id="pKind"></small><h2 id="pName"></h2></div>
+  <div class="scroll">
+    <div class="simbox" id="pSim" style="display:none"></div>
+    <div class="rows" id="pRows"></div>
+    <div class="notice" id="pNotice" style="display:none"></div>
+    <div class="leaks" id="pLeaks"></div>
+  </div>
+  <div class="legend" id="pLegend"></div>
+  <div class="src" id="pSrc"></div>
+</aside>
+
+<div class="tip" id="tip"></div>
+<div class="hint" id="hint"></div>
+<div class="credit" id="credit"></div>
+<div class="drop" id="drop"></div>
+<div class="err" id="err"></div>
+
+<!--
+  ██  DATA  ██
+  The map is driven entirely by this JSON block. Replace it to draw your own
+  journey, or open the page with ?data=<url-of-a-json-file>, or drop a .json
+  file on the page. The format is documented in docs/data-format.md.
+-->
+<script type="application/json" id="journey-data">
+{
+  "lang": "en",
+  "currency": "USD",
+  "title": "B2B SaaS pipeline",
+  "subtitle": "demo · fictitious data",
+  "source": "**Fictitious data** for demonstration. A real map says where every number came from: CRM portal, object, property and the date it was read.",
+  "notice": "",
+  "periods": [2024, 2025, 2026],
+  "periodLabel": "Created in",
+  "series": {
+    "ads": [3200, 4100, 4800], "org": [2100, 2600, 3300], "ref": [400, 520, 610],
+    "email": [310, 380, 420], "call": [260, 300, 280], "ai": [0, 120, 390], "none": [90, 110, 120],
+    "opp": [290, 410, 560], "won": [88, 131, 190], "lost": [150, 210, 260]
+  },
+  "values": { "won": [1232000, 1886400, 2812000] },
+  "nodes": [
+    {"id":"ads",  "name":"Paid ads",        "kind":"source",            "icon":"ads",    "x":0,    "y":0,   "s":"ads"},
+    {"id":"org",  "name":"Organic search",  "kind":"source",            "icon":"search", "x":0,    "y":130, "s":"org"},
+    {"id":"ref",  "name":"Referral",        "kind":"source",            "icon":"ref",    "x":0,    "y":260, "s":"ref"},
+    {"id":"lead", "name":"Lead",            "kind":"lifecycle",         "icon":"user",   "x":320,  "y":130, "type":"hub"},
+    {"id":"email","name":"Email sequence",  "kind":"last touch before", "icon":"mail",   "x":640,  "y":-60, "type":"touch"},
+    {"id":"call", "name":"SDR call",        "kind":"last touch before", "icon":"phone",  "x":640,  "y":50,  "type":"touch"},
+    {"id":"ai",   "name":"AI agent chat",   "kind":"last touch before", "icon":"ai",     "x":640,  "y":160, "type":"touch"},
+    {"id":"none", "name":"No recorded touch","kind":"last touch before","icon":"quest",  "x":640,  "y":270, "type":"touch"},
+    {"id":"sql",  "name":"Sales qualified", "kind":"lifecycle",         "icon":"star",   "x":960,  "y":105},
+    {"id":"opp",  "name":"Opportunity",     "kind":"deal stage",        "icon":"deal",   "x":1260, "y":105},
+    {"id":"won",  "name":"Closed won",      "kind":"customer",          "icon":"money",  "x":1560, "y":20,  "type":"won", "valueSeries":"won"},
+    {"id":"lost", "name":"Closed lost",     "kind":"deal stage",        "icon":"x",      "x":1560, "y":200, "type":"lost"}
+  ],
+  "edges": [
+    {"from":"ads",  "to":"lead", "s":"ads"},
+    {"from":"org",  "to":"lead", "s":"org"},
+    {"from":"ref",  "to":"lead", "s":"ref"},
+    {"from":"lead", "to":"email","s":"email"},
+    {"from":"lead", "to":"call", "s":"call"},
+    {"from":"lead", "to":"ai",   "s":"ai"},
+    {"from":"lead", "to":"none", "s":"none"},
+    {"from":"email","to":"sql",  "s":"email"},
+    {"from":"call", "to":"sql",  "s":"call"},
+    {"from":"ai",   "to":"sql",  "s":"ai"},
+    {"from":"none", "to":"sql",  "s":"none"},
+    {"from":"sql",  "to":"opp",  "s":"opp"},
+    {"from":"opp",  "to":"won",  "s":"won",  "won":true},
+    {"from":"opp",  "to":"lost", "s":"lost", "lost":true}
+  ],
+  "leakWhy": {"lead":"never qualified", "sql":"no deal opened", "opp":"still open"},
+  "bands": [
+    {"x":-20, "y":-90,  "w":540,  "h":450, "t":"where they came from"},
+    {"x":600, "y":-90,  "w":254,  "h":450, "t":"what pushed them"},
+    {"x":920, "y":-90,  "w":834,  "h":450, "t":"what happened next"}
+  ],
+  "legend": [["#FC019B","moving to the next step"],["#AFAFAF","stopped here"],["#10B981","became a customer"],["#EF4444","lost"]],
+  "kpis": [
+    {"label":"Leads",          "value":"in:lead"},
+    {"label":"Customers",      "value":"in:won", "tone":"pos"},
+    {"label":"Lead → customer","value":"rate:won/lead", "tone":"accent"},
+    {"label":"Revenue",        "value":"money:won", "tone":"pos"},
+    {"label":"Live count", "value":"live", "tone":"pos"}
+  ],
+  "summary": [
+    {"label":"Leads",           "value":"in:lead"},
+    {"label":"Sales qualified", "value":"in:sql"},
+    {"label":"Customers",       "value":"in:won", "tone":"pos"},
+    {"label":"Lead → customer", "value":"rate:won/lead", "tone":"accent"}
+  ],
+  "sim": {
+    "entryNodes": ["ads","org","ref"], "leadNode": "lead", "endNode": "won",
+    "ticket": 14000, "investment": [380000, 420000, 470000], "endLabel": "customers",
+    "freeze": []
+  }
+}
+</script>
+
+<script>
+'use strict';
+/* ###########################################################################
+   Journey Map engine. Generic: nothing below depends on a specific dataset.
+   ########################################################################### */
+
+const TEXT = {
+  en: {
+    pause:'■ pause', play:'▶ play', speed:'speed', labels:'labels', fit:'fit', simulate:'simulate',
+    backToReal:'← back to real', load:'load JSON', to:'to', overview:'overview', fullJourney:'Full journey',
+    whereStops:'where the journey stops', whereGo:'where they go', endTitle:'end of the journey',
+    terminal:'terminal step', arrived:'Arrived', advanced:'Moved on', stopped:'Stopped', passRate:'Pass-through rate',
+    value:'Value', avgTicket:'Average ticket', records:'records', of:'of', inValue:'in value',
+    adjust:'adjust', entry:'entry', overall:'see the overall scenario', scenario:'scenario', goal:'goal',
+    ticket:'average ticket', investment:'investment', revenue:'revenue', cpl:'cost per lead', cac:'cost per customer',
+    reset:'back to real', save:'save scenario', noChange:'no change', now:'now',
+    simHelp:'Click a box on the map to change its rates. Changing the goal rescales the entries and keeps every rate as it is.',
+    hint:'<kbd>drag</kbd> canvas · <kbd>scroll</kbd> zoom · <kbd>drag a box</kbd> move it · <kbd>click</kbd> inspect',
+    drop:'Drop a journey JSON file', badData:'Could not read the journey data: ',
+    madeBy:'free and open source by', entered:'Entered', converted:'Converted', overallRate:'Overall rate',
+    legendFlow:'moving to the next step', legendLeak:'stopped here', legendWon:'converted'
+  },
+  pt: {
+    pause:'■ pausar', play:'▶ rodar', speed:'velocidade', labels:'dados', fit:'enquadrar', simulate:'simular',
+    backToReal:'← voltar ao real', load:'abrir JSON', to:'até', overview:'visão geral', fullJourney:'Jornada completa',
+    whereStops:'onde a jornada para', whereGo:'para onde vão', endTitle:'fim da jornada',
+    terminal:'etapa final', arrived:'Chegaram', advanced:'Avançaram', stopped:'Pararam', passRate:'Taxa de passagem',
+    value:'Valor', avgTicket:'Ticket médio', records:'registros', of:'de', inValue:'em valor',
+    adjust:'ajustar', entry:'entrada', overall:'ver o cenário geral', scenario:'cenário', goal:'meta',
+    ticket:'ticket médio', investment:'investimento', revenue:'receita', cpl:'custo por lead', cac:'custo por cliente',
+    reset:'voltar ao real', save:'salvar cenário', noChange:'sem mudança', now:'hoje',
+    simHelp:'Clique numa caixa do mapa para mexer nas taxas dela. Mudar a meta escala as entradas e mantém todas as taxas.',
+    hint:'<kbd>arrastar</kbd> canvas · <kbd>scroll</kbd> zoom · <kbd>arrastar caixa</kbd> move a etapa · <kbd>clique</kbd> inspeciona',
+    drop:'Solte um arquivo JSON de jornada', badData:'Não consegui ler os dados da jornada: ',
+    madeBy:'gratuito e aberto, feito pela', entered:'Entraram', converted:'Converteram', overallRate:'Taxa geral',
+    legendFlow:'avançando para a próxima etapa', legendLeak:'parou aqui', legendWon:'converteu'
+  }
+};
+
+const ICONS = {
+  ads:'<path d="M3 8v4h3l5 3V5L6 8H3z"/><path d="M14 6a5 5 0 010 6"/>',
+  search:'<circle cx="8" cy="8" r="5"/><path d="M12 12l3 3"/>',
+  globe:'<circle cx="9" cy="9" r="6.5"/><path d="M2.5 9h13M9 2.5c3 3.4 3 9.6 0 13-3-3.4-3-9.6 0-13z"/>',
+  social:'<circle cx="5" cy="9" r="2.2"/><circle cx="13" cy="5" r="2.2"/><circle cx="13" cy="13" r="2.2"/><path d="M7 8l4-2M7 10l4 2"/>',
+  mail:'<rect x="2" y="4" width="14" height="10" rx="2"/><path d="M2 6l7 5 7-5"/>',
+  chat:'<path d="M3 4h12a1 1 0 011 1v7a1 1 0 01-1 1H8l-4 3v-3H3a1 1 0 01-1-1V5a1 1 0 011-1z"/>',
+  ref:'<path d="M7 11a3 3 0 004.2 0l2.3-2.3a3 3 0 00-4.2-4.2L8.6 5.4"/><path d="M11 7a3 3 0 00-4.2 0L4.5 9.3a3 3 0 004.2 4.2l.7-.7"/>',
+  ai:'<path d="M9 2v3M9 13v3M2 9h3M13 9h3"/><rect x="5.5" y="5.5" width="7" height="7" rx="2"/>',
+  db:'<ellipse cx="9" cy="4.5" rx="6" ry="2.4"/><path d="M3 4.5v9c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4v-9"/><path d="M3 9c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4"/>',
+  user:'<circle cx="9" cy="6" r="3"/><path d="M3.5 15a5.5 5.5 0 0111 0"/>',
+  star:'<path d="M9 2.5l1.9 4 4.4.6-3.2 3.1.8 4.3L9 12.5l-3.9 2 .8-4.3L2.7 7.1l4.4-.6L9 2.5z"/>',
+  deal:'<path d="M9.5 2.5l6 6-7 7-6-6v-6h6z"/><circle cx="6" cy="6" r="1.2"/>',
+  phone:'<path d="M4 3h3l1.2 3-1.7 1.3a9 9 0 004.2 4.2L12 9.8 15 11v3a1 1 0 01-1.1 1A12 12 0 013 4.1 1 1 0 014 3z"/>',
+  present:'<rect x="2.5" y="3" width="13" height="9" rx="1.5"/><path d="M9 12v3M6 15h6"/>',
+  page:'<rect x="2" y="3" width="14" height="12" rx="2"/><path d="M2 7h14"/>',
+  form:'<rect x="3" y="2" width="12" height="14" rx="2"/><path d="M6 7h6M6 10h6M6 13h3"/>',
+  doc:'<path d="M5 2h5l4 4v10a1 1 0 01-1 1H5a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h4"/>',
+  check:'<circle cx="9" cy="9" r="6.5"/><path d="M6 9.2l2 2 4-4.2"/>',
+  money:'<circle cx="9" cy="9" r="6.5"/><path d="M9 5v8M11 6.8c-.5-.7-1.2-1-2-1-1.1 0-2 .6-2 1.6 0 2.2 4 1.2 4 3.4 0 1-.9 1.6-2 1.6-.8 0-1.5-.3-2-1"/>',
+  cap:'<path d="M9 3l7 3.5L9 10 2 6.5 9 3z"/><path d="M4.5 8v4c0 1 2 2.5 4.5 2.5S13.5 13 13.5 12V8"/>',
+  ticket:'<path d="M2.5 6.5a2 2 0 002-2h9a2 2 0 002 2v1a1.5 1.5 0 000 3v1a2 2 0 00-2 2h-9a2 2 0 00-2-2v-1a1.5 1.5 0 000-3z"/>',
+  calendar:'<rect x="2.5" y="3.5" width="13" height="12" rx="2"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/>',
+  flow:'<circle cx="4.5" cy="4.5" r="2"/><circle cx="13.5" cy="9" r="2"/><circle cx="4.5" cy="13.5" r="2"/><path d="M6.5 4.5h3a2 2 0 012 2v.5M6.5 13.5h3a2 2 0 002-2V11"/>',
+  wave:'<path d="M2 9c2-4 4-4 6 0s4 4 6 0"/><path d="M2 13c2-4 4-4 6 0s4 4 6 0"/>',
+  x:'<circle cx="9" cy="9" r="6.5"/><path d="M6.5 6.5l5 5M11.5 6.5l-5 5"/>',
+  quest:'<circle cx="9" cy="9" r="6.5"/><path d="M7.2 7a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M9 13h.01"/>'
+};
+
+const NW = 174, NH = 76, SAMPLES = 140, CYCLE = 30, PX_PER_SEC = 168;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* tiny, safe formatting for free text: **bold**, `code`, line breaks */
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n\s*\n/g,'<br><br>');
+
+/* ---------------- state (rebuilt on every boot) ---------------- */
+let RAW, D, L, N, NODES, EDGES, LEAKS, HAS_PERIODS, i0, i1;
+let simOn = false, baseReady = false, goal = 0, ticket = 0, investment = 0;
+let into = {}, outOf = {}, selId = null, FINAL = null, WORTH = 1, liveCount = 0;
+let FLOW_EXP, FLOW_GAIN, FLOW_MIN, LINE_SCALE;
+const parts = [];
+let running = true, speed = 1;
+
+/* ---------------- formatting ---------------- */
+let fmt, pct, money;
+function setLocale(locale, currency){
+  const nf = new Intl.NumberFormat(locale, {maximumFractionDigits:0});
+  fmt = v => nf.format(Math.round(v));
+  pct = v => (v*100).toLocaleString(locale, {maximumFractionDigits: v && v < 0.01 ? 2 : 1}) + '%';
+  const compact = new Intl.NumberFormat(locale, {style:'currency', currency, notation:'compact', maximumFractionDigits:1});
+  const full = new Intl.NumberFormat(locale, {style:'currency', currency, maximumFractionDigits:0});
+  money = v => !v ? '—' : Math.abs(v) >= 1e4 ? compact.format(v) : full.format(v);
+}
+const div = (a,b) => b ? a/b : 0;
+const sumSlice = arr => Array.isArray(arr) ? arr.slice(i0, i1+1).reduce((s,v) => s + (+v || 0), 0) : (+arr || 0);
+const seriesOf = (obj, k) => obj[k] ? sumSlice(obj[k]) : 0;
+const volumeOf = o => o.s ? seriesOf(D.series, o.s) : (+o.v || 0);
+
+/* ---------------- data loading and validation ---------------- */
+function normalize(raw){
+  if (!raw || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) throw new Error('"nodes" and "edges" must be arrays');
+  const lang = TEXT[raw.lang] ? raw.lang : (String(raw.lang||'').startsWith('pt') ? 'pt' : 'en');
+  const d = {
+    lang, locale: raw.locale || (lang === 'pt' ? 'pt-BR' : 'en-US'), currency: raw.currency || (lang === 'pt' ? 'BRL' : 'USD'),
+    title: raw.title || '', subtitle: raw.subtitle || '', source: raw.source || '', notice: raw.notice || '',
+    link: raw.link || null, legend: raw.legend || null,
+    periods: raw.periods || [], periodLabel: raw.periodLabel || '',
+    series: raw.series || {}, values: raw.values || {},
+    nodes: raw.nodes.map(n => ({...n})), edges: raw.edges.map(e => ({...e})),
+    leakWhy: raw.leakWhy || {}, bands: raw.bands || [], sim: raw.sim || null,
+    kpis: raw.kpis || null, summary: raw.summary || null,
+    tuning: Object.assign({flowExp:.62, flowGain:.05, flowMin:.32, lineScale:19}, raw.tuning || {})
+  };
+  const ids = new Set();
+  d.nodes.forEach((n,i) => {
+    if (!n.id) throw new Error(`node #${i+1} has no "id"`);
+    if (ids.has(n.id)) throw new Error(`duplicate node id "${n.id}"`);
+    ids.add(n.id); n.x = +n.x || 0; n.y = +n.y || 0;
+  });
+  d.edges.forEach((e,i) => {
+    if (!ids.has(e.from) || !ids.has(e.to)) throw new Error(`edge #${i+1} points to a node that does not exist (${e.from} → ${e.to})`);
+  });
+  const len = d.periods.length;
+  [['series', d.series], ['values', d.values]].forEach(([name, obj]) => Object.entries(obj).forEach(([k, arr]) => {
+    if (!Array.isArray(arr) || (len && arr.length !== len)) throw new Error(`${name}.${k} must have ${len} numbers, one per period`);
+  }));
+  [...d.nodes, ...d.edges].forEach(o => { if (o.s && !d.series[o.s]) throw new Error(`series "${o.s}" is missing`); });
+  return d;
+}
+
+async function readInitialData(){
+  const url = new URLSearchParams(location.search).get('data');
+  if (url){
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
+    return r.json();
+  }
+  return JSON.parse($('journey-data').textContent);
+}
+
+function showError(msg){
+  const e = $('err');
+  e.textContent = (L ? L.badData : TEXT.en.badData) + msg; e.style.display = 'block';
+  clearTimeout(showError.t); showError.t = setTimeout(() => e.style.display = 'none', 9000);
+}
+
+/* ---------------- model ---------------- */
+function derive(){
+  EDGES.forEach(e => { e.v = volumeOf(e); });
+  NODES.forEach(n => {
+    n.entry = volumeOf(n);
+    n.in   = n.entry + EDGES.filter(e => e.to === n.id && !e.unproven).reduce((s,e) => s+e.v, 0);
+    n.out  = EDGES.filter(e => e.from === n.id && !e.unproven && !e.aux).reduce((s,e) => s+e.v, 0);
+    n.leak = n.out ? Math.max(0, n.in - n.out) : 0;
+    n.conv = div(n.out, n.in);
+    n.val  = n.valueSeries ? seriesOf(D.values, n.valueSeries) : (+n.value || 0);
+  });
+}
+
+/* Simulation turns the model inside out: every edge becomes a RATE (share of what
+   entered its source node) and numbers cascade down. Propagation is by relaxation
+   (40 passes) instead of a topological sort, so a loop (remarketing back to an
+   earlier step) converges instead of breaking. Everything is linear in the entries,
+   so the reverse question ("I want 300 customers") is exact: scale the entries. */
+const entryOf = n => (n.entryBase || 0) * (n.mult || 1);
+/* nodes the simulation may scale: sim.entryNodes when given, otherwise every node with outside volume */
+const isEntry = n => n.entryBase > 0 && (!D.sim || !D.sim.entryNodes || D.sim.entryNodes.includes(n.id));
+function captureBase(){
+  NODES.forEach(n => { n.baseIn = n.in; n.baseVal = n.val; n.entryBase = n.entry; n.mult = 1; });
+  EDGES.forEach(e => { e.baseV = e.v; e.rate = e.unproven ? 0 : div(e.v, N[e.from].baseIn); e.rateBase = e.rate; });
+  if (D.sim){
+    goal = N[D.sim.endNode].baseIn;
+    ticket = sumSlice(D.sim.ticket) / (Array.isArray(D.sim.ticket) ? (i1 - i0 + 1) : 1);
+    investment = sumSlice(D.sim.investment);
+  }
+}
+function simulate(){
+  NODES.forEach(n => n.simIn = entryOf(n));
+  for (let it = 0; it < 40; it++){
+    EDGES.forEach(e => { if (!e.unproven) e.simV = N[e.from].simIn * e.rate; });
+    NODES.forEach(n => { n.simIn = entryOf(n) + into[n.id].reduce((s,e) => s + (e.unproven ? 0 : e.simV), 0); });
+  }
+  EDGES.forEach(e => { if (!e.unproven) e.v = e.simV; });
+  NODES.forEach(n => {
+    n.in   = n.simIn;
+    n.out  = outOf[n.id].reduce((s,e) => s + (e.unproven || e.aux ? 0 : e.v), 0);
+    n.leak = n.out ? Math.max(0, n.in - n.out) : 0;
+    n.conv = div(n.out, n.in);
+    n.val  = n.baseVal ? n.baseVal * div(n.in, n.baseIn) : 0;
+  });
+}
+function compute(){
+  derive();
+  if (!baseReady){ captureBase(); baseReady = true; }
+  if (simOn) simulate();
+}
+function applyGoal(target){
+  const before = NODES.map(n => n.mult || 1);
+  NODES.forEach(n => n.mult = 1);
+  simulate();
+  const unit = N[D.sim.endNode].in;
+  NODES.forEach((n,i) => n.mult = before[i]);
+  if (!unit) return;
+  NODES.forEach(n => { if (isEntry(n)) n.mult = target / unit; });
+}
+const changed = () => NODES.some(n => Math.abs((n.mult||1) - 1) > 1e-9) || EDGES.some(e => Math.abs(e.rate - e.rateBase) > 1e-9);
+function resetSim(){
+  NODES.forEach(n => n.mult = 1);
+  EDGES.forEach(e => e.rate = e.rateBase);
+  baseReady = false; compute();
+}
+
+/* ---------------- expressions for KPIs and summary ----------------
+   in:<id> · out:<id> · leak:<id> · money:<id> · rate:<a>/<b> · sum:<a>+<b> · entries · live */
+function evalExpr(x){
+  if (x === 'live') return '<span id="liveN">0</span>';
+  if (x === 'entries') return fmt(NODES.reduce((s,n) => s + (n.entryBase ? entryOf(n) : n.entry), 0));
+  const [op, arg = ''] = String(x).split(':');
+  const node = id => { if (!N[id]) throw new Error(`unknown node "${id}" in "${x}"`); return N[id]; };
+  if (op === 'rate'){ const [a,b] = arg.split('/'); return pct(div(node(a).in, node(b).in)); }
+  if (op === 'sum') return fmt(arg.split('+').reduce((s,id) => s + node(id).in, 0));
+  if (op === 'money') return money(node(arg).val);
+  if (['in','out','leak'].includes(op)) return fmt(node(arg)[op]);
+  return esc(x);
+}
+function defaultKpis(){
+  const entries = NODES.filter(n => n.s || n.v), end = NODES.find(n => n.type === 'won') || NODES[NODES.length-1];
+  const list = [{label:L.entered, value:'entries'}, {label:L.converted, value:'in:'+end.id, tone:'pos'}];
+  if (entries.length === 1) list.push({label:L.overallRate, value:`rate:${end.id}/${entries[0].id}`, tone:'accent'});
+  if (FINAL) list.push({label:end.name, value:'live', tone:'pos'});
+  return list;
+}
+
+/* ---------------- viewport ---------------- */
+const stage = $('stage'), wE = $('worldEdges'), wN = $('worldNodes'), svg = $('edges');
+const fx = $('fx'), ctx = fx.getContext('2d');
+const view = {x:60, y:20, k:1};
+let userMoved = false, panning = null, dragging = null;
+
+function applyView(){
+  const t = `translate(${view.x}px,${view.y}px) scale(${view.k})`;
+  wE.style.transform = t; wN.style.transform = t;
+  stage.style.backgroundSize = (26*view.k)+'px '+(26*view.k)+'px';
+  stage.style.backgroundPosition = view.x+'px '+view.y+'px';
+}
+function fitView(){
+  const r = stage.getBoundingClientRect();
+  if (r.width < 60 || r.height < 60 || !NODES || !NODES.length){ requestAnimationFrame(fitView); return; }
+  const padX = 60, padY = 50;
+  const padR = getComputedStyle(document.querySelector('.panel')).display === 'none' ? 30 : 348;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  NODES.forEach(n => { x0=Math.min(x0,n.x); y0=Math.min(y0,n.y); x1=Math.max(x1,n.x+NW); y1=Math.max(y1,n.y+NH); });
+  D.bands.forEach(b => { x0=Math.min(x0,b.x); y0=Math.min(y0,b.y); x1=Math.max(x1,b.x+b.w); y1=Math.max(y1,b.y+b.h); });
+  y1 += 60;
+  const W = x1-x0, H = y1-y0;
+  const k = Math.max(0.15, Math.min((r.width-padX-padR)/W, (r.height-padY*2)/H, 1.15));
+  view.k = k;
+  view.x = (r.width - padR - W*k)/2 - x0*k;
+  view.y = (r.height - H*k)/2 - y0*k;
+  applyView();
+}
+
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('.node')) return;
+  panning = {mx:e.clientX, my:e.clientY, vx:view.x, vy:view.y};
+  stage.classList.add('panning');
+  if (!e.target.closest('path')) select(null);
+});
+addEventListener('pointermove', e => {
+  if (panning){
+    userMoved = true;
+    view.x = panning.vx + (e.clientX-panning.mx);
+    view.y = panning.vy + (e.clientY-panning.my); applyView();
+  }
+  if (dragging){
+    const n = dragging.node;
+    n.x = dragging.nx + (e.clientX-dragging.mx)/view.k;
+    n.y = dragging.ny + (e.clientY-dragging.my)/view.k;
+    n.el.style.left = n.x+'px'; n.el.style.top = n.y+'px';
+    geometry();
+  }
+});
+addEventListener('pointerup', () => {
+  panning = null; stage.classList.remove('panning');
+  if (dragging){ dragging.node.el.classList.remove('drag'); dragging = null; }
+});
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  const k2 = Math.min(2.4, Math.max(0.15, view.k * (e.deltaY < 0 ? 1.12 : 0.893)));
+  view.x = px - (px - view.x) * (k2/view.k);
+  view.y = py - (py - view.y) * (k2/view.k);
+  view.k = k2; userMoved = true; applyView();
+}, {passive:false});
+
+/* ---------------- geometry ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function anchor(n, s){
+  if (s==='r') return {x:n.x+NW, y:n.y+NH/2, dx: 1, dy: 0};
+  if (s==='l') return {x:n.x,    y:n.y+NH/2, dx:-1, dy: 0};
+  if (s==='t') return {x:n.x+NW/2, y:n.y,    dx: 0, dy:-1};
+  return           {x:n.x+NW/2, y:n.y+NH, dx: 0, dy: 1};
+}
+function pathOf(e){
+  const a = anchor(N[e.from], e.sideOut || 'r'), b = anchor(N[e.to], e.sideIn || 'l');
+  const d = Math.hypot(b.x-a.x, b.y-a.y), c = Math.max(55, Math.min(230, d*0.42));
+  return `M ${a.x} ${a.y} C ${a.x+a.dx*c} ${a.y+a.dy*c}, ${b.x+b.dx*c} ${b.y+b.dy*c}, ${b.x} ${b.y}`;
+}
+/* line width grows with √volume so proportions stay readable without flooding the screen */
+const width = v => Math.max(1.2, Math.min(12, Math.sqrt(v)/LINE_SCALE));
+function leakPath(l){
+  const n = l.node, x = n.x + NW/2 + l.dir*30, y = n.y + NH;
+  return {d:`M ${x} ${y} C ${x} ${y+42}, ${x + l.dir*60} ${y+60}, ${x + l.dir*84} ${y+112}`, lx: x + l.dir*58, ly: y + 84};
+}
+/* particles walk a curve resampled once into 140 points spaced by length:
+   constant speed on any curvature and hundreds of particles at 60fps */
+function resample(pathEl, store){
+  const len = pathEl.getTotalLength(), pts = new Float32Array((SAMPLES+1)*2);
+  for (let i=0;i<=SAMPLES;i++){ const p = pathEl.getPointAtLength(len*i/SAMPLES); pts[i*2] = p.x; pts[i*2+1] = p.y; }
+  store.pts = pts; store.len = len;
+}
+function geometry(){
+  EDGES.forEach(e => {
+    const d = pathOf(e);
+    e.p.setAttribute('d', d); e.hit.setAttribute('d', d);
+    resample(e.p, e);
+    const p = e.p.getPointAtLength(e.len * (e.aux ? 0.62 : 0.5));
+    e.lab.style.left = p.x+'px'; e.lab.style.top = (p.y - (e.unproven ? 0 : 12))+'px';
+  });
+  LEAKS.forEach(l => {
+    const g = leakPath(l);
+    l.p.setAttribute('d', g.d); resample(l.p, l);
+    l.lab.style.left = g.lx+'px'; l.lab.style.top = g.ly+'px';
+  });
+}
+function pointAt(s, t){
+  const f = Math.max(0, Math.min(1, t)) * SAMPLES;
+  const i = Math.min(SAMPLES-1, f|0), r = f-i, o = i*2;
+  return {x: s.pts[o] + (s.pts[o+2]-s.pts[o])*r, y: s.pts[o+1] + (s.pts[o+3]-s.pts[o+1])*r};
+}
+
+/* ---------------- particles ----------------
+   Light background: solid sprites with normal compositing. Additive glow
+   ('lighter') vanishes on white; it only works on dark canvases. */
+function sprite(rgb){
+  const s = 30, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d'), rg = g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  rg.addColorStop(0,`rgba(${rgb},1)`); rg.addColorStop(.42,`rgba(${rgb},.95)`);
+  rg.addColorStop(.62,`rgba(${rgb},.35)`); rg.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle = rg; g.beginPath(); g.arc(s/2,s/2,s/2,0,7); g.fill();
+  return c;
+}
+const SPR = {flow:sprite('252,1,155'), leak:sprite('175,175,175'), won:sprite('16,185,129'), lost:sprite('239,68,68')};
+
+/* Flow is proportional to volume but compressed: purely linear makes the last
+   mile vanish (24 customers next to 48,000 clicks = one dot per minute).
+   The true volume stays in line width and labels, which are the honest sources. */
+const rateOf = v => v <= 0 ? 0 : Math.max(FLOW_MIN, FLOW_GAIN * Math.pow(v, FLOW_EXP));
+function spawnRates(){
+  EDGES.forEach(e => { e.pr = e.unproven ? 0 : rateOf(e.v); if (e.acc === undefined) e.acc = Math.random(); });
+  LEAKS.forEach(l => { l.pr = rateOf(l.node.leak); if (l.acc === undefined) l.acc = Math.random(); });
+  WORTH = FINAL && FINAL.pr ? FINAL.v / (FINAL.pr * CYCLE) : 1;
+}
+const spawn = (store, type) => parts.push({s:store, t:0, sp: PX_PER_SEC / Math.max(60, store.len), type, life:1});
+function pulse(node){
+  const now = performance.now();
+  if (now - (node._pz||0) < 150) return;
+  node._pz = now; node.el.classList.add('hit');
+  setTimeout(() => node.el.classList.remove('hit'), 240);
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  const r = stage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (fx.width !== Math.round(r.width*dpr) || fx.height !== Math.round(r.height*dpr)){
+    fx.width = Math.round(r.width*dpr); fx.height = Math.round(r.height*dpr);
+    fx.style.width = r.width+'px'; fx.style.height = r.height+'px';
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,fx.width,fx.height);
+  if (EDGES && running){
+    const d = dt*speed;
+    EDGES.forEach(e => { e.acc += e.pr*d; while (e.acc >= 1){ e.acc--; spawn(e, e.won ? 'won' : e.lost ? 'lost' : 'flow'); } });
+    LEAKS.forEach(l => { l.acc += l.pr*d; while (l.acc >= 1){ l.acc--; spawn(l, 'leak'); } });
+    for (let i=parts.length-1;i>=0;i--){
+      const p = parts[i];
+      p.t += p.sp*d;
+      if (!p.s.to) p.life = 1 - p.t;                  /* leaks evaporate */
+      if (p.t >= 1){
+        if (p.s.to){
+          pulse(N[p.s.to]);
+          if (p.s === FINAL){ liveCount += WORTH; if (liveCount >= p.s.v) liveCount = 0; }
+        }
+        parts.splice(i,1);
+      }
+    }
+  }
+  const k = view.k*dpr, R = 7.5;
+  ctx.setTransform(k,0,0,k, view.x*dpr, view.y*dpr);
+  for (const p of parts){
+    const a = pointAt(p.s, p.t), b = pointAt(p.s, p.t-0.04), img = SPR[p.type];
+    const ay = a.y + (p.s.to ? 0 : p.t*p.t*14);
+    ctx.globalAlpha = 0.22*p.life; ctx.drawImage(img, b.x-R, b.y-R, R*2, R*2);
+    ctx.globalAlpha = p.life;      ctx.drawImage(img, a.x-R*1.1, ay-R*1.1, R*2.2, R*2.2);
+  }
+  ctx.globalAlpha = 1;
+  const live = $('liveN'); if (live) live.textContent = fmt(liveCount);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- painting ---------------- */
+const kpiHTML = k => `<div class="kpi"><u>${esc(k.label)}</u><b class="${esc(k.tone||'')}">${evalExpr(k.value)}</b></div>`;
+const rowHTML = ([k,v,cls]) => `<div class="row"><span>${esc(k)}</span><b class="${cls||''}">${v}</b></div>`;
+
+/* keepSim = true while a slider is being dragged: repaint the map without
+   rebuilding the simulation box, or the control disappears from under the cursor */
+function paint(keepSim){
+  try { compute(); } catch(err){ showError(err.message); return; }
+  spawnRates(); liveCount = 0; parts.length = 0;
+  const dif = simOn && changed();
+  NODES.forEach(n => {
+    n.elVal.textContent = fmt(n.in);
+    n.elBar.style.width = (n.conv*100).toFixed(1) + '%';
+    n.elSub.textContent = n.unit || (n.val ? money(n.val) : '');
+    n.el.classList.toggle('empty', n.in === 0);
+    const moved = dif && Math.abs(n.in - n.baseIn) >= 0.5;
+    n.elGhost.textContent = moved ? L.now + ' ' + fmt(n.baseIn) : '';
+    n.el.dataset.sim = !simOn ? '' : (D.sim.freeze || []).includes(n.id) ? 'frozen' : moved ? 'moved' : '';
+  });
+  EDGES.forEach(e => {
+    e.p.setAttribute('stroke-width', e.unproven ? (e.alert ? 2.5 : 1.5) : width(e.v));
+    e.lab.innerHTML = e.unproven ? esc(e.label)
+      : e.label ? `<b>${fmt(e.v)}</b> ${esc(e.label)}`
+      : `<b>${fmt(e.v)}</b>${e.v && !e.aux ? ' · ' + pct(div(e.v, N[e.from].in)) : ''}`;
+    e.lab.style.display = (e.unproven || e.v) ? '' : 'none';
+  });
+  LEAKS.forEach(l => {
+    const v = l.node.leak;
+    l.p.setAttribute('stroke-width', Math.max(1, Math.min(6, Math.sqrt(v) / (LINE_SCALE*1.35))));
+    l.p.style.display = l.lab.style.display = v > 0 ? '' : 'none';
+    l.lab.innerHTML = `−${fmt(v)}${D.leakWhy[l.node.id] ? ' ' + esc(D.leakWhy[l.node.id]) : ''}`;
+  });
+  try { $('kpis').innerHTML = (D.kpis || defaultKpis()).map(kpiHTML).join(''); }
+  catch(err){ showError(err.message); }
+  geometry();
+  select(selId, keepSim);
+}
+
+/* ---------------- simulation panel ---------------- */
+const delta = (label, now, before, f, lowerIsBetter) => {
+  const d = now - before, flat = Math.abs(d) < (Math.abs(before) || 1) * 0.001;
+  const good = lowerIsBetter ? d < 0 : d > 0;
+  return `<div class="delta"><u>${esc(label)}</u><b>${f(now)}</b>
+    <i class="${flat ? 'flat' : good ? 'up' : 'down'}">${flat ? L.noChange : (d > 0 ? '+' : '−') + f(Math.abs(d))}</i></div>`;
+};
+function paintSim(){
+  const box = $('pSim');
+  if (!D.sim || !simOn){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  const S = D.sim, n = selId ? N[selId] : null;
+  const frozen = n && (S.freeze || []).includes(n.id);
+  const controls = n ? outOf[n.id].filter(e => !e.unproven && !e.aux) : [];
+
+  if (n && !frozen && (controls.length || isEntry(n))){
+    box.innerHTML = `<h4>${L.adjust} ${esc(n.name)}</h4>` +
+      (isEntry(n) ? `<div class="simrow"><label>${L.entry}</label>
+        <input type="range" data-entry="${esc(n.id)}" min="0.1" max="4" step="0.05" value="${n.mult}">
+        <b>${fmt(entryOf(n))}</b></div>` : '') +
+      controls.map(e => `<div class="simrow"><label>→ ${esc(N[e.to].name)}</label>
+        <input type="range" data-rate="${EDGES.indexOf(e)}" min="0" max="100" step="0.5" value="${(e.rate*100).toFixed(1)}">
+        <b>${pct(e.rate)}</b></div>`).join('') +
+      `<div class="simfoot"><button id="simOverall">${L.overall}</button></div>`;
+  } else {
+    const end = N[S.endNode], lead = N[S.leadNode];
+    const baseTicket = sumSlice(S.ticket) / (Array.isArray(S.ticket) ? (i1 - i0 + 1) : 1), baseInv = sumSlice(S.investment);
+    const rev = end.in * ticket, revBase = end.baseIn * baseTicket;
+    const label = S.endLabel || end.name;
+    box.innerHTML = `<h4>${L.scenario}</h4>
+      <div class="simrow"><label>${L.goal} · ${esc(label)}</label><input type="number" id="simGoal" value="${Math.round(end.in)}" min="0" step="1"></div>
+      <div class="simrow"><label>${L.ticket}</label><input type="number" id="simTicket" value="${Math.round(ticket)}" min="0" step="100"></div>
+      <div class="simrow"><label>${L.investment}</label><input type="number" id="simInv" value="${Math.round(investment)}" min="0" step="1000"></div>
+      <div class="deltas">
+        ${delta(label, end.in, end.baseIn, fmt)}
+        ${delta(L.revenue, rev, revBase, money)}
+        ${lead ? delta(L.cpl, div(investment, lead.in), div(baseInv, lead.baseIn), money, true) : ''}
+        ${delta(L.cac, div(investment, end.in), div(baseInv, end.baseIn), money, true)}
+      </div>
+      <div class="simfoot"><button id="simReset">${L.reset}</button><button id="simSave" class="pri">${L.save}</button></div>
+      <div class="simnote">${L.simHelp}</div>`;
+  }
+  box.querySelectorAll('[data-rate]').forEach(el => el.oninput = ev => {
+    const e = EDGES[+ev.target.dataset.rate], want = +ev.target.value / 100;
+    const siblings = outOf[e.from].filter(x => x !== e && !x.unproven && !x.aux).reduce((s,x) => s + x.rate, 0);
+    e.rate = Math.min(want, Math.max(0, 1 - siblings));        /* outputs of a node cannot exceed 100% */
+    ev.target.value = (e.rate*100).toFixed(1);
+    ev.target.parentNode.querySelector('b').textContent = pct(e.rate);
+    paint(true);
+  });
+  box.querySelectorAll('[data-entry]').forEach(el => el.oninput = ev => {
+    const node = N[ev.target.dataset.entry]; node.mult = +ev.target.value;
+    paint(true);
+    ev.target.parentNode.querySelector('b').textContent = fmt(entryOf(node));
+  });
+  const on = (id, ev, fn) => { const el = box.querySelector('#'+id); if (el) el[ev] = fn; };
+  on('simGoal', 'onchange', ev => { applyGoal(Math.max(0, +ev.target.value)); paint(); });
+  on('simTicket', 'onchange', ev => { ticket = +ev.target.value; paint(); });
+  on('simInv', 'onchange', ev => { investment = +ev.target.value; paint(); });
+  on('simReset', 'onclick', () => { resetSim(); paint(); });
+  on('simSave', 'onclick', saveScenario);
+  on('simOverall', 'onclick', () => select(null));
+}
+
+/* Saves a standalone HTML with the scenario frozen: clones the document, empties
+   what the engine generates (or it would duplicate on reopen), writes the current
+   data into the JSON block and injects the state in <head>, which runs first. */
+function saveScenario(){
+  const state = {mult: NODES.map(n => n.mult || 1), rate: EDGES.map(e => e.rate), ticket, investment, i0, i1};
+  const c = document.documentElement.cloneNode(true);
+  ['worldNodes','kpis','pRows','pLeaks','pLegend','pSim','edges'].forEach(id => { const el = c.querySelector('#'+id); if (el) el.innerHTML = ''; });
+  ['worldNodes','worldEdges'].forEach(id => { const el = c.querySelector('#'+id); if (el) el.style.transform = ''; });
+  c.querySelector('#journey-data').textContent = '\n' + JSON.stringify(RAW, null, 1).replace(/<\//g, '<\\/') + '\n';
+  const s = c.querySelector('head').appendChild(document.createElement('script'));
+  s.textContent = 'window.__SCENARIO__ = ' + JSON.stringify(state) + ';';
+  const name = (D.title || D.subtitle || 'journey').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + c.outerHTML], {type:'text/html'}));
+  a.download = `scenario-${name}.html`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------------- inspector ---------------- */
+const periodText = () => !HAS_PERIODS ? '' : i0 === i1 ? `${D.periods[i0]}` : `${D.periods[i0]}–${D.periods[i1]}`;
+function select(id, keepSim){
+  selId = id && N[id] ? id : null;
+  NODES.forEach(n => n.el.classList.toggle('sel', n.id === selId));
+  const rows = $('pRows'), leaks = $('pLeaks'), notice = $('pNotice');
+  if (!keepSim) paintSim();
+  if (!selId){
+    $('pKind').textContent = periodText() || L.overview;
+    $('pName').textContent = D.title || L.fullJourney;
+    try {
+      rows.innerHTML = (D.summary || D.kpis || defaultKpis()).filter(k => k.value !== 'live')
+        .map(k => rowHTML([k.label, evalExpr(k.value), esc(k.tone||'')])).join('');
+    } catch(err){ rows.innerHTML = ''; showError(err.message); }
+    notice.style.display = D.notice ? '' : 'none';
+    notice.innerHTML = rich(D.notice);
+    const top = NODES.filter(n => n.leak > 0 && n.out > 0).sort((a,b) => b.leak-a.leak).slice(0,6);
+    leaks.innerHTML = top.length ? `<h3>${L.whereStops}</h3>` + top.map(n =>
+      `<div class="lk" data-id="${esc(n.id)}"><span class="lk-n">${esc(n.name)}</span>
+        <span class="lk-b"><i style="width:${(n.leak/top[0].leak*100).toFixed(0)}%"></i></span>
+        <span class="lk-v">${fmt(n.leak)}</span></div>`).join('') : '';
+  } else {
+    const n = N[selId], outs = EDGES.filter(e => e.from === selId && !e.unproven), why = D.leakWhy[selId];
+    $('pKind').textContent = (n.kind || '') + (periodText() ? ' · ' + periodText() : '');
+    $('pName').textContent = n.name || n.id;
+    notice.style.display = 'none';
+    rows.innerHTML = [
+      [L.arrived, fmt(n.in)],
+      n.out ? [L.advanced, fmt(n.out), 'accent'] : null,
+      n.leak ? [L.stopped + (why ? ' — ' + why : ''), fmt(n.leak)] : null,
+      n.out ? [L.passRate, pct(n.conv)] : null,
+      n.val ? [L.value, money(n.val), n.type === 'lost' ? 'neg' : n.type === 'won' ? 'pos' : ''] : null,
+      n.val && n.in ? [L.avgTicket, money(div(n.val, n.in))] : null
+    ].filter(Boolean).map(rowHTML).join('');
+    leaks.innerHTML = outs.length ? `<h3>${L.whereGo}</h3>` + outs.map(e =>
+      `<div class="lk" data-id="${esc(e.to)}"><span class="lk-n">${esc(N[e.to].name)}</span>
+        <span class="lk-b"><i style="width:${Math.min(100, div(e.v, n.in)*100).toFixed(0)}%;background:${e.lost ? '#EF4444' : e.won ? '#10B981' : '#FC019B'}"></i></span>
+        <span class="lk-v">${fmt(e.v)}</span></div>`).join('')
+      : `<h3>${L.endTitle}</h3><div class="lk"><span class="lk-n">${L.terminal}</span></div>`;
+  }
+  leaks.querySelectorAll('.lk[data-id]').forEach(el => el.onclick = () => select(el.dataset.id));
+}
+
+const tip = $('tip');
+function showTip(e, html){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(innerWidth-270, e.clientX+16)+'px';
+  tip.style.top = Math.min(innerHeight-110, e.clientY+16)+'px';
+}
+const hideTip = () => tip.style.opacity = 0;
+
+/* ---------------- boot: builds everything from a dataset ---------------- */
+function boot(raw){
+  const d = normalize(raw);                     /* throws before touching the page */
+  RAW = raw; D = d; L = TEXT[d.lang];
+  document.documentElement.lang = d.locale;
+  setLocale(d.locale, d.currency);
+  ({flowExp:FLOW_EXP, flowGain:FLOW_GAIN, flowMin:FLOW_MIN, lineScale:LINE_SCALE} = d.tuning);
+  NODES = d.nodes; EDGES = d.edges; N = {}; NODES.forEach(n => N[n.id] = n);
+  HAS_PERIODS = d.periods.length > 0; i0 = 0; i1 = Math.max(0, d.periods.length - 1);
+  simOn = false; baseReady = false; selId = null; parts.length = 0; liveCount = 0;
+  document.body.classList.remove('sim');
+  into = {}; outOf = {};
+  NODES.forEach(n => { into[n.id] = []; outOf[n.id] = []; });
+  EDGES.forEach(e => { into[e.to].push(e); outOf[e.from].push(e); });
+  FINAL = EDGES.find(e => e.won) || null;
+
+  wN.innerHTML = ''; svg.innerHTML = '';
+  d.bands.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'band';
+    el.style.cssText = `left:${+b.x}px;top:${+b.y}px;width:${+b.w}px;height:${+b.h}px`;
+    el.innerHTML = `<em>${esc(b.t)}</em>`;
+    wN.appendChild(el);
+  });
+  NODES.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node'; el.dataset.type = n.type || '';
+    el.style.left = n.x+'px'; el.style.top = n.y+'px';
+    el.innerHTML =
+      `<div class="head"><div class="ico"><svg viewBox="0 0 18 18">${ICONS[n.icon] || ICONS.user}</svg></div>
+         <div style="min-width:0"><div class="nm">${esc(n.name || n.id)}</div><div class="kind">${esc(n.kind || '')}</div></div></div>
+       <div class="bar"><i></i></div><div class="sub"></div><div class="ghost"></div><div class="val"></div>`;
+    el.addEventListener('pointerdown', e => {
+      dragging = {node:n, mx:e.clientX, my:e.clientY, nx:n.x, ny:n.y};
+      el.classList.add('drag'); e.stopPropagation();
+    });
+    el.addEventListener('click', e => { e.stopPropagation(); select(n.id); });
+    wN.appendChild(el); n.el = el;
+    n.elVal = el.querySelector('.val'); n.elBar = el.querySelector('.bar i');
+    n.elSub = el.querySelector('.sub'); n.elGhost = el.querySelector('.ghost');
+  });
+  EDGES.forEach(e => {
+    e.p = document.createElementNS(NS,'path');
+    e.p.setAttribute('fill','none'); e.p.setAttribute('stroke-linecap','round');
+    e.p.setAttribute('stroke', e.alert ? '#F59E0B' : e.unproven ? '#C2C2C2' : e.won ? '#10B981' : e.lost ? '#EF4444' : '#D2D2D2');
+    if (e.unproven) e.p.setAttribute('stroke-dasharray', e.alert ? '6 6' : '3 6');
+    else if (e.lost) e.p.setAttribute('stroke-dasharray','3 7');
+    e.hit = document.createElementNS(NS,'path');
+    e.hit.setAttribute('class','hit'); e.hit.setAttribute('fill','none');
+    e.hit.setAttribute('stroke','transparent'); e.hit.setAttribute('stroke-width', 20);
+    svg.append(e.p, e.hit);
+    e.lab = document.createElement('div');
+    e.lab.className = 'elabel' + (e.unproven ? ' unproven' : e.lost ? ' lost' : '');
+    wN.appendChild(e.lab);
+    e.hit.addEventListener('mousemove', ev => showTip(ev,
+      `<b>${esc(N[e.from].name)} → ${esc(N[e.to].name)}</b><i>` +
+      (e.unproven ? esc(e.label)
+        : `${fmt(e.v)} ${L.records}` + (e.aux ? '' : ` — ${pct(div(e.v, N[e.from].in))} ${L.of} ${esc(N[e.from].name)}`) +
+          (N[e.to].val ? '<br>' + money(N[e.to].val) + ' ' + L.inValue : '')) + '</i>'));
+    e.hit.addEventListener('mouseleave', hideTip);
+    e.hit.addEventListener('click', ev => { ev.stopPropagation(); select(e.from); });
+  });
+  /* every node with an exit gets a dotted line underneath where grey particles fall and fade */
+  LEAKS = NODES.filter(n => EDGES.some(e => e.from === n.id && !e.unproven && !e.aux)).map((n,i) => {
+    const l = {node:n, dir: i%2 ? 1 : -1};
+    l.p = document.createElementNS(NS,'path');
+    l.p.setAttribute('fill','none'); l.p.setAttribute('stroke','#C2C2C2');
+    l.p.setAttribute('stroke-dasharray','2 6'); l.p.setAttribute('stroke-linecap','round');
+    svg.appendChild(l.p);
+    l.lab = document.createElement('div'); l.lab.className = 'elabel leak';
+    wN.appendChild(l.lab);
+    return l;
+  });
+
+  /* header, controls and texts */
+  $('subtitle').textContent = d.subtitle;
+  document.title = (d.title ? d.title + ' · ' : '') + 'Journey Map';
+  $('pSrc').innerHTML = rich(d.source);
+  const legend = d.legend || [['#FC019B', L.legendFlow], ['#AFAFAF', L.legendLeak], ['#10B981', L.legendWon]];
+  $('pLegend').innerHTML = legend.map(([c,t]) => `<div class="lg"><i class="dot" style="background:${esc(c)}"></i> ${esc(t)}</div>`).join('');
+  const ext = $('extLink');
+  if (d.link && /^https?:\/\//.test(d.link.url)){ ext.textContent = d.link.text; ext.href = d.link.url; ext.style.display = ''; }
+  else ext.style.display = 'none';
+  $('play').textContent = running ? L.pause : L.play;
+  $('speed').title = L.speed; $('toggleLabels').textContent = L.labels; $('fit').textContent = L.fit;
+  $('loadBtn').textContent = L.load; $('drop').textContent = L.drop; $('hint').innerHTML = L.hint;
+  $('credit').innerHTML = `Journey Map · ${L.madeBy} <a href="https://4revops.com" target="_blank" rel="noopener">4RevOps</a>`;
+
+  const per = $('period'), from = $('from'), to = $('to');
+  per.style.display = HAS_PERIODS ? '' : 'none';
+  from.innerHTML = to.innerHTML = '';
+  if (HAS_PERIODS){
+    $('periodLabel').textContent = d.periodLabel; $('periodTo').textContent = L.to;
+    d.periods.forEach((p,i) => {
+      from.insertAdjacentHTML('beforeend', `<option value="${i}">${esc(p)}</option>`);
+      to.insertAdjacentHTML('beforeend', `<option value="${i}">${esc(p)}</option>`);
+    });
+    from.value = 0; to.value = d.periods.length - 1;
+  }
+  const simBtn = $('simBtn');
+  simBtn.style.display = d.sim && N[d.sim.endNode] ? '' : 'none';
+  if (d.sim && !N[d.sim.endNode]) { d.sim = null; showError('sim.endNode does not exist'); }
+  simBtn.classList.remove('on'); simBtn.textContent = L.simulate;
+
+  /* a saved scenario reopens in the state in which it was approved */
+  if (d.sim && window.__SCENARIO__){
+    const c = window.__SCENARIO__; window.__SCENARIO__ = null;
+    if (HAS_PERIODS && c.i0 !== undefined){ i0 = c.i0; i1 = c.i1; from.value = i0; to.value = i1; }
+    compute();
+    NODES.forEach((n,i) => n.mult = c.mult[i] ?? 1);
+    EDGES.forEach((e,i) => e.rate = c.rate[i] ?? e.rate);
+    ticket = c.ticket; investment = c.investment;
+    simOn = true; document.body.classList.add('sim');
+    simBtn.classList.add('on'); simBtn.textContent = L.backToReal;
+  }
+  userMoved = false;
+  paint(); fitView();
+}
+
+/* global controls: attached once */
+$('from').onchange = $('to').onchange = () => {
+  i0 = +$('from').value; i1 = +$('to').value;
+  if (i0 > i1){ i1 = i0; $('to').value = i1; }
+  baseReady = false;                    /* another period is another funnel: rates are read again */
+  NODES.forEach(n => n.mult = 1);
+  paint();
+};
+$('simBtn').onclick = () => {
+  simOn = !simOn;
+  document.body.classList.toggle('sim', simOn);
+  $('simBtn').classList.toggle('on', simOn);
+  $('simBtn').textContent = simOn ? L.backToReal : L.simulate;
+  if (!simOn) resetSim();
+  paint();
+};
+$('play').onclick = e => {
+  running = !running; e.target.classList.toggle('on', running);
+  e.target.textContent = running ? L.pause : L.play;
+};
+$('speed').oninput = e => speed = +e.target.value;
+$('toggleLabels').onclick = e => {
+  document.body.classList.toggle('hide-labels');
+  e.target.classList.toggle('on', !document.body.classList.contains('hide-labels'));
+};
+$('fit').onclick = () => { userMoved = false; fitView(); };
+const refit = () => { if (userMoved) return; fitView(); requestAnimationFrame(fitView); };
+addEventListener('resize', refit);
+new ResizeObserver(refit).observe(stage);
+
+/* load your own JSON: button or drag and drop. Nothing leaves the browser. */
+function loadFile(file){
+  file.text().then(t => boot(JSON.parse(t))).catch(err => showError(err.message));
+}
+$('loadBtn').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragover'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragover'); });
+addEventListener('drop', e => {
+  e.preventDefault(); document.body.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+readInitialData()
+  .then(boot)
+  .catch(err => {
+    showError(err.message);
+    try { boot(JSON.parse($('journey-data').textContent)); } catch(_){}
+  })
+  .finally(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

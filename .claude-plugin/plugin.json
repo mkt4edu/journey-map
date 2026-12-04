@@ -1,0 +1,9 @@
+{
+  "name": "journey-map",
+  "version": "1.0.0",
+  "description": "Animated journey map from real CRM data. Finds where the data lives in HubSpot, measures whether it can answer the question, and draws the pipeline moving.",
+  "author": { "name": "4RevOps", "url": "https://4revops.com" },
+  "homepage": "https://4revops.com",
+  "license": "MIT",
+  "keywords": ["hubspot", "crm", "pipeline", "funnel", "journey", "revops", "visualization"]
+}

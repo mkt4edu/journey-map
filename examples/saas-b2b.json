@@ -1,0 +1,365 @@
+{
+  "lang": "en",
+  "currency": "USD",
+  "title": "B2B SaaS pipeline",
+  "subtitle": "demo · fictitious data",
+  "source": "**Fictitious data** for demonstration. A real map says where every number came from: CRM portal, object, property and the date it was read.",
+  "notice": "",
+  "periods": [
+    2024,
+    2025,
+    2026
+  ],
+  "periodLabel": "Created in",
+  "series": {
+    "ads": [
+      3200,
+      4100,
+      4800
+    ],
+    "org": [
+      2100,
+      2600,
+      3300
+    ],
+    "ref": [
+      400,
+      520,
+      610
+    ],
+    "email": [
+      310,
+      380,
+      420
+    ],
+    "call": [
+      260,
+      300,
+      280
+    ],
+    "ai": [
+      0,
+      120,
+      390
+    ],
+    "none": [
+      90,
+      110,
+      120
+    ],
+    "opp": [
+      290,
+      410,
+      560
+    ],
+    "won": [
+      88,
+      131,
+      190
+    ],
+    "lost": [
+      150,
+      210,
+      260
+    ]
+  },
+  "values": {
+    "won": [
+      1232000,
+      1886400,
+      2812000
+    ]
+  },
+  "nodes": [
+    {
+      "id": "ads",
+      "name": "Paid ads",
+      "kind": "source",
+      "icon": "ads",
+      "x": 0,
+      "y": 0,
+      "s": "ads"
+    },
+    {
+      "id": "org",
+      "name": "Organic search",
+      "kind": "source",
+      "icon": "search",
+      "x": 0,
+      "y": 130,
+      "s": "org"
+    },
+    {
+      "id": "ref",
+      "name": "Referral",
+      "kind": "source",
+      "icon": "ref",
+      "x": 0,
+      "y": 260,
+      "s": "ref"
+    },
+    {
+      "id": "lead",
+      "name": "Lead",
+      "kind": "lifecycle",
+      "icon": "user",
+      "x": 320,
+      "y": 130,
+      "type": "hub"
+    },
+    {
+      "id": "email",
+      "name": "Email sequence",
+      "kind": "last touch before",
+      "icon": "mail",
+      "x": 640,
+      "y": -60,
+      "type": "touch"
+    },
+    {
+      "id": "call",
+      "name": "SDR call",
+      "kind": "last touch before",
+      "icon": "phone",
+      "x": 640,
+      "y": 50,
+      "type": "touch"
+    },
+    {
+      "id": "ai",
+      "name": "AI agent chat",
+      "kind": "last touch before",
+      "icon": "ai",
+      "x": 640,
+      "y": 160,
+      "type": "touch"
+    },
+    {
+      "id": "none",
+      "name": "No recorded touch",
+      "kind": "last touch before",
+      "icon": "quest",
+      "x": 640,
+      "y": 270,
+      "type": "touch"
+    },
+    {
+      "id": "sql",
+      "name": "Sales qualified",
+      "kind": "lifecycle",
+      "icon": "star",
+      "x": 960,
+      "y": 105
+    },
+    {
+      "id": "opp",
+      "name": "Opportunity",
+      "kind": "deal stage",
+      "icon": "deal",
+      "x": 1260,
+      "y": 105
+    },
+    {
+      "id": "won",
+      "name": "Closed won",
+      "kind": "customer",
+      "icon": "money",
+      "x": 1560,
+      "y": 20,
+      "type": "won",
+      "valueSeries": "won"
+    },
+    {
+      "id": "lost",
+      "name": "Closed lost",
+      "kind": "deal stage",
+      "icon": "x",
+      "x": 1560,
+      "y": 200,
+      "type": "lost"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ads",
+      "to": "lead",
+      "s": "ads"
+    },
+    {
+      "from": "org",
+      "to": "lead",
+      "s": "org"
+    },
+    {
+      "from": "ref",
+      "to": "lead",
+      "s": "ref"
+    },
+    {
+      "from": "lead",
+      "to": "email",
+      "s": "email"
+    },
+    {
+      "from": "lead",
+      "to": "call",
+      "s": "call"
+    },
+    {
+      "from": "lead",
+      "to": "ai",
+      "s": "ai"
+    },
+    {
+      "from": "lead",
+      "to": "none",
+      "s": "none"
+    },
+    {
+      "from": "email",
+      "to": "sql",
+      "s": "email"
+    },
+    {
+      "from": "call",
+      "to": "sql",
+      "s": "call"
+    },
+    {
+      "from": "ai",
+      "to": "sql",
+      "s": "ai"
+    },
+    {
+      "from": "none",
+      "to": "sql",
+      "s": "none"
+    },
+    {
+      "from": "sql",
+      "to": "opp",
+      "s": "opp"
+    },
+    {
+      "from": "opp",
+      "to": "won",
+      "s": "won",
+      "won": true
+    },
+    {
+      "from": "opp",
+      "to": "lost",
+      "s": "lost",
+      "lost": true
+    }
+  ],
+  "leakWhy": {
+    "lead": "never qualified",
+    "sql": "no deal opened",
+    "opp": "still open"
+  },
+  "bands": [
+    {
+      "x": -20,
+      "y": -90,
+      "w": 540,
+      "h": 450,
+      "t": "where they came from"
+    },
+    {
+      "x": 600,
+      "y": -90,
+      "w": 254,
+      "h": 450,
+      "t": "what pushed them"
+    },
+    {
+      "x": 920,
+      "y": -90,
+      "w": 834,
+      "h": 450,
+      "t": "what happened next"
+    }
+  ],
+  "legend": [
+    [
+      "#FC019B",
+      "moving to the next step"
+    ],
+    [
+      "#AFAFAF",
+      "stopped here"
+    ],
+    [
+      "#10B981",
+      "became a customer"
+    ],
+    [
+      "#EF4444",
+      "lost"
+    ]
+  ],
+  "kpis": [
+    {
+      "label": "Leads",
+      "value": "in:lead"
+    },
+    {
+      "label": "Customers",
+      "value": "in:won",
+      "tone": "pos"
+    },
+    {
+      "label": "Lead → customer",
+      "value": "rate:won/lead",
+      "tone": "accent"
+    },
+    {
+      "label": "Revenue",
+      "value": "money:won",
+      "tone": "pos"
+    },
+    {
+      "label": "Live count",
+      "value": "live",
+      "tone": "pos"
+    }
+  ],
+  "summary": [
+    {
+      "label": "Leads",
+      "value": "in:lead"
+    },
+    {
+      "label": "Sales qualified",
+      "value": "in:sql"
+    },
+    {
+      "label": "Customers",
+      "value": "in:won",
+      "tone": "pos"
+    },
+    {
+      "label": "Lead → customer",
+      "value": "rate:won/lead",
+      "tone": "accent"
+    }
+  ],
+  "sim": {
+    "entryNodes": [
+      "ads",
+      "org",
+      "ref"
+    ],
+    "leadNode": "lead",
+    "endNode": "won",
+    "ticket": 14000,
+    "investment": [
+      380000,
+      420000,
+      470000
+    ],
+    "endLabel": "customers",
+    "freeze": []
+  }
+}
