@@ -1,11 +1,11 @@
 {
   "name": "4revops",
   "owner": {
-    "name": "4RevOps",
+    "name": "Mkt4edu / 4RevOps",
     "url": "https://4revops.com"
   },
   "metadata": {
-    "description": "Free and open source RevOps tools by 4RevOps."
+    "description": "Free and open source RevOps tools by Mkt4edu and 4RevOps."
   },
   "plugins": [
     {

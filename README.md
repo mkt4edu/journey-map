@@ -9,7 +9,7 @@ does not move on falls off the line and fades.
 
 ![Journey Map demo](docs/demo.gif)
 
-Free and open source, made by [4RevOps](https://4revops.com). One HTML file, no build,
+Free and open source, made by [Mkt4edu](https://mkt4edu.com) and [4RevOps](https://4revops.com), a Top 3 HubSpot partner worldwide. One HTML file, no build,
 no dependencies, no tracking. Your data never leaves your browser.
 
 ## Three layers, one map
@@ -129,11 +129,29 @@ HubSpot traps it avoids in [hubspot-queries.md](skills/journey-map/references/hu
   them somewhere different.
 - It is built for the desktop. On a phone it shows the map but not the side panel.
 
-## About 4RevOps
+## About Mkt4edu and 4RevOps
 
-[4RevOps](https://4revops.com) implements HubSpot, RevOps and AI agents for
-companies that sell through a pipeline. We built this map for our own client
-diagnostics and opened it because the method matters more than the code.
+Journey Map is made by **[Mkt4edu](https://mkt4edu.com)** and **[4RevOps](https://4revops.com)**:
+one team, one method, two brands. Mkt4edu works with schools and universities;
+4RevOps brings the same work to every other market.
+
+- **Top 3 HubSpot partner worldwide.** Number 1 HubSpot partner in education in the
+  world, and best in Latin America across all segments for the last two years.
+- **HubSpot implemented in more than 250 companies in 5 countries**, in education,
+  healthcare, finance, industry and services. More than 250 educational institutions
+  work with us.
+- **What we do:** HubSpot CRM implementation and re-implementation, Revenue
+  Operations, AI agents (voice and SDR) connected to the CRM, CRO, enrollment
+  systems, email marketing, paid media, creative, SEO and SEO for LLMs.
+
+We built this map for our own client diagnostics: one meeting with a moving pipeline
+on the screen does more than a 40-page report. We opened it because the method
+(measure before you collect, attribute each step to the touch before it, and write
+down what the data cannot prove) matters more than the code.
+
+Want this map on your own portal, with the touches your team really uses?
+Talk to us at [mkt4edu.com](https://mkt4edu.com) (education) or
+[4revops.com](https://4revops.com) (every other market).
 
 ## License
 

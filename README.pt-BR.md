@@ -9,7 +9,7 @@ cai da linha e some.
 
 ![Journey Map](docs/demo.gif)
 
-Gratuito e aberto, feito pela [4RevOps](https://4revops.com). Um arquivo HTML, sem
+Gratuito e aberto, feito pela [Mkt4edu](https://mkt4edu.com) e pela [4RevOps](https://4revops.com), Top 3 parceiro HubSpot no mundo. Um arquivo HTML, sem
 build, sem dependências e sem rastreamento. Seus dados não saem do navegador.
 
 ## Três camadas, um mapa
@@ -99,11 +99,30 @@ Depois peça: *"mapeia o nosso pipeline de vendas desde 2024 e mostra o que empu
   isso num lugar diferente.
 - Foi feito para desktop. No celular, mostra o mapa, mas não o painel lateral.
 
-## Sobre a 4RevOps
+## Sobre a Mkt4edu e a 4RevOps
 
-A [4RevOps](https://4revops.com) implanta HubSpot, RevOps e agentes de IA para
-empresas que vendem por pipeline. Fizemos este mapa para os diagnósticos dos nossos
-clientes e abrimos porque o método vale mais do que o código.
+O Journey Map é feito pela **[Mkt4edu](https://mkt4edu.com)** e pela
+**[4RevOps](https://4revops.com)**: o mesmo time e o mesmo método em duas marcas. A
+Mkt4edu atende escolas e instituições de ensino; a 4RevOps leva o mesmo trabalho para
+os outros mercados.
+
+- **Top 3 parceiro HubSpot no mundo.** Parceiro número 1 da HubSpot em educação no
+  mundo e o melhor da América Latina em todos os segmentos nos últimos dois anos.
+- **HubSpot implantada em mais de 250 empresas em 5 países**, em educação, saúde,
+  finanças, indústria e serviços. Mais de 250 instituições de ensino trabalham com a
+  gente.
+- **O que fazemos:** implantação e reimplantação do HubSpot CRM, Revenue Operations,
+  agentes de IA (voz e SDR) ligados ao CRM, CRO, sistema de inscrição, e-mail
+  marketing, mídia paga, criação, SEO e SEO para LLM.
+
+Fizemos este mapa para os diagnósticos dos nossos clientes: uma reunião com o pipeline
+andando na tela vale mais do que um relatório de 40 páginas. Abrimos porque o método
+(medir antes de coletar, atribuir cada avanço ao toque que veio antes e escrever o que
+o dado não comprova) vale mais do que o código.
+
+Quer este mapa no seu portal, com os toques que o seu time usa de verdade?
+Fale com a gente em [mkt4edu.com](https://mkt4edu.com) (educação) ou
+[4revops.com](https://4revops.com) (outros mercados).
 
 ## Licença
 

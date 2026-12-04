@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Journey Map · 4RevOps</title>
-<meta name="description" content="Animated customer journey map built from real CRM data. Volume becomes flow, drop-off becomes particles that fall and fade. Free and open source, by 4RevOps.">
-<meta property="og:title" content="Journey Map · 4RevOps">
+<title>Journey Map · Mkt4edu · 4RevOps</title>
+<meta name="description" content="Animated customer journey map built from real CRM data. Volume becomes flow, drop-off becomes particles that fall and fade. Free and open source, by Mkt4edu and 4RevOps.">
+<meta property="og:title" content="Journey Map · Mkt4edu · 4RevOps">
 <meta property="og:description" content="See your pipeline move. Animated journey map from real CRM data, free and open source.">
 <meta property="og:image" content="docs/screenshot.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSI5MiA3NiAxNTIgMTg2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Imc0YSIgeDE9Ijk5LjEiIHkxPSIxNDIuMDkiIHgyPSIyMTYuNjgiIHkyPSIxNDIuMDkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMzFmMjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYzAxOWIiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZzRiIiB4MT0iOTguNDgiIHkxPSIyMDcuMzYiIHgyPSIyMzYuNTIiIHkyPSIyMDcuMzYiIHhsaW5rOmhyZWY9IiNnNGEiLz48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNnNGEpIiBkPSJNOTkuMSwxOTIuODFjMTUuNjMtNS4wNCwzMS40OC0xMC41OSw0Ny4zNS0xNi4zMWwzMC45Ny01MC45N3YzOS43MmMxMy4yLTQuODEsMjYuMzItOS41NSwzOS4yNi0xNC4wM3YtNTkuODRoLTU1LjM3bC02Mi4yMSwxMDEuNDNaIi8+PHBhdGggZmlsbD0idXJsKCNnNGIpIiBkPSJNMTc3LjQyLDE3My42MnYxNC44OGgtMzguMjVsLjc3LTEuMjdjLTEzLjk1LDUuMDgtMjcuODEsMTAuMDgtNDEuNDYsMTQuNzV2MTkuMTdoNzguOTN2MzMuNDdoMzkuMjZ2LTMzLjQ3aDE5Ljg0di0zMi42NWgtMTkuODR2LTI4LjRjLTEyLjk5LDQuMjQtMjYuMTEsOC44MS0zOS4yNiwxMy41MloiLz48L3N2Zz4=">
@@ -360,7 +360,7 @@ const TEXT = {
     simHelp:'Clique numa caixa do mapa para mexer nas taxas dela. Mudar a meta escala as entradas e mantém todas as taxas.',
     hint:'<kbd>arrastar</kbd> canvas · <kbd>scroll</kbd> zoom · <kbd>arrastar caixa</kbd> move a etapa · <kbd>clique</kbd> inspeciona',
     drop:'Solte um arquivo JSON de jornada', badData:'Não consegui ler os dados da jornada: ',
-    madeBy:'gratuito e aberto, feito pela', entered:'Entraram', converted:'Converteram', overallRate:'Taxa geral',
+    madeBy:'gratuito e aberto, feito por', entered:'Entraram', converted:'Converteram', overallRate:'Taxa geral',
     legendFlow:'avançando para a próxima etapa', legendLeak:'parou aqui', legendWon:'converteu'
   }
 };
@@ -994,7 +994,7 @@ function boot(raw){
   $('play').textContent = running ? L.pause : L.play;
   $('speed').title = L.speed; $('toggleLabels').textContent = L.labels; $('fit').textContent = L.fit;
   $('loadBtn').textContent = L.load; $('drop').textContent = L.drop; $('hint').innerHTML = L.hint;
-  $('credit').innerHTML = `Journey Map · ${L.madeBy} <a href="https://4revops.com" target="_blank" rel="noopener"><svg class="logo4s" viewBox="92 76 152 186" aria-hidden="true"><path fill="url(#g4a)" d="M99.1,192.81c15.63-5.04,31.48-10.59,47.35-16.31l30.97-50.97v39.72c13.2-4.81,26.32-9.55,39.26-14.03v-59.84h-55.37l-62.21,101.43Z"/><path fill="url(#g4b)" d="M177.42,173.62v14.88h-38.25l.77-1.27c-13.95,5.08-27.81,10.08-41.46,14.75v19.17h78.93v33.47h39.26v-33.47h19.84v-32.65h-19.84v-28.4c-12.99,4.24-26.11,8.81-39.26,13.52Z"/></svg>4RevOps</a>`;
+  $('credit').innerHTML = `Journey Map · ${L.madeBy} <svg class="logo4s" viewBox="92 76 152 186" aria-hidden="true"><path fill="url(#g4a)" d="M99.1,192.81c15.63-5.04,31.48-10.59,47.35-16.31l30.97-50.97v39.72c13.2-4.81,26.32-9.55,39.26-14.03v-59.84h-55.37l-62.21,101.43Z"/><path fill="url(#g4b)" d="M177.42,173.62v14.88h-38.25l.77-1.27c-13.95,5.08-27.81,10.08-41.46,14.75v19.17h78.93v33.47h39.26v-33.47h19.84v-32.65h-19.84v-28.4c-12.99,4.24-26.11,8.81-39.26,13.52Z"/></svg><a href="https://mkt4edu.com" target="_blank" rel="noopener">Mkt4edu</a> · <a href="https://4revops.com" target="_blank" rel="noopener">4RevOps</a>`;
 
   const per = $('period'), from = $('from'), to = $('to');
   per.style.display = HAS_PERIODS ? '' : 'none';
