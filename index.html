@@ -8,6 +8,7 @@
 <meta property="og:title" content="Journey Map · 4RevOps">
 <meta property="og:description" content="See your pipeline move. Animated journey map from real CRM data, free and open source.">
 <meta property="og:image" content="docs/screenshot.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSI5MiA3NiAxNTIgMTg2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Imc0YSIgeDE9Ijk5LjEiIHkxPSIxNDIuMDkiIHgyPSIyMTYuNjgiIHkyPSIxNDIuMDkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMzFmMjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmYzAxOWIiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZzRiIiB4MT0iOTguNDgiIHkxPSIyMDcuMzYiIHgyPSIyMzYuNTIiIHkyPSIyMDcuMzYiIHhsaW5rOmhyZWY9IiNnNGEiLz48L2RlZnM+PHBhdGggZmlsbD0idXJsKCNnNGEpIiBkPSJNOTkuMSwxOTIuODFjMTUuNjMtNS4wNCwzMS40OC0xMC41OSw0Ny4zNS0xNi4zMWwzMC45Ny01MC45N3YzOS43MmMxMy4yLTQuODEsMjYuMzItOS41NSwzOS4yNi0xNC4wM3YtNTkuODRoLTU1LjM3bC02Mi4yMSwxMDEuNDNaIi8+PHBhdGggZmlsbD0idXJsKCNnNGIpIiBkPSJNMTc3LjQyLDE3My42MnYxNC44OGgtMzguMjVsLjc3LTEuMjdjLTEzLjk1LDUuMDgtMjcuODEsMTAuMDgtNDEuNDYsMTQuNzV2MTkuMTdoNzguOTN2MzMuNDdoMzkuMjZ2LTMzLjQ3aDE5Ljg0di0zMi42NWgtMTkuODR2LTI4LjRjLTEyLjk5LDQuMjQtMjYuMTEsOC44MS0zOS4yNiwxMy41MloiLz48L3N2Zz4=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,6 +36,8 @@ a{color:inherit;text-decoration:none}
 .brand{display:flex;align-items:center;gap:8px;flex:none}
 .brand b{font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
 .brand i{display:block;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.brand .logo4{width:24px;height:30px;flex:none}
+.credit .logo4s{width:11px;height:14px;vertical-align:-2px;margin-right:3px}
 .brand span{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--n400);
   max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpis{display:flex;flex:1;min-width:0;overflow:hidden}
@@ -201,7 +204,7 @@ body.dragover .drop{display:grid}
 <body>
 
 <div class="topbar">
-  <div class="brand"><b id="brandName">Journey Map</b><i></i><span id="subtitle"></span></div>
+  <div class="brand"><svg class="logo4" role="img" aria-label="Mkt4edu · 4RevOps" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="92 76 152 186"><defs><linearGradient id="g4a" x1="99.1" y1="142.09" x2="216.68" y2="142.09" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#231f20"/><stop offset="1" stop-color="#fc019b"/></linearGradient><linearGradient id="g4b" x1="98.48" y1="207.36" x2="236.52" y2="207.36" xlink:href="#g4a"/></defs><path fill="url(#g4a)" d="M99.1,192.81c15.63-5.04,31.48-10.59,47.35-16.31l30.97-50.97v39.72c13.2-4.81,26.32-9.55,39.26-14.03v-59.84h-55.37l-62.21,101.43Z"/><path fill="url(#g4b)" d="M177.42,173.62v14.88h-38.25l.77-1.27c-13.95,5.08-27.81,10.08-41.46,14.75v19.17h78.93v33.47h39.26v-33.47h19.84v-32.65h-19.84v-28.4c-12.99,4.24-26.11,8.81-39.26,13.52Z"/></svg><b id="brandName">Journey Map</b><i></i><span id="subtitle"></span></div>
   <div class="kpis" id="kpis"></div>
   <div class="period" id="period" style="display:none">
     <u id="periodLabel"></u><select class="btn on" id="from"></select>
@@ -991,7 +994,7 @@ function boot(raw){
   $('play').textContent = running ? L.pause : L.play;
   $('speed').title = L.speed; $('toggleLabels').textContent = L.labels; $('fit').textContent = L.fit;
   $('loadBtn').textContent = L.load; $('drop').textContent = L.drop; $('hint').innerHTML = L.hint;
-  $('credit').innerHTML = `Journey Map · ${L.madeBy} <a href="https://4revops.com" target="_blank" rel="noopener">4RevOps</a>`;
+  $('credit').innerHTML = `Journey Map · ${L.madeBy} <a href="https://4revops.com" target="_blank" rel="noopener"><svg class="logo4s" viewBox="92 76 152 186" aria-hidden="true"><path fill="url(#g4a)" d="M99.1,192.81c15.63-5.04,31.48-10.59,47.35-16.31l30.97-50.97v39.72c13.2-4.81,26.32-9.55,39.26-14.03v-59.84h-55.37l-62.21,101.43Z"/><path fill="url(#g4b)" d="M177.42,173.62v14.88h-38.25l.77-1.27c-13.95,5.08-27.81,10.08-41.46,14.75v19.17h78.93v33.47h39.26v-33.47h19.84v-32.65h-19.84v-28.4c-12.99,4.24-26.11,8.81-39.26,13.52Z"/></svg>4RevOps</a>`;
 
   const per = $('period'), from = $('from'), to = $('to');
   per.style.display = HAS_PERIODS ? '' : 'none';
